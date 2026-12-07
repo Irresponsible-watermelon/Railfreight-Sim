@@ -345,6 +345,13 @@
       },
       "url": "https://packages.unity.com"
     },
+    "dev.blizz606.unity-hackatime": {
+      "version": "https://github.com/Blizz606/hackatime-unity.git",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "23fbac505a0fac2d8ba007673ae4aeff8bd531c4"
+    },
     "com.unity.modules.accessibility": {
       "version": "1.0.0",
       "depth": 0,
