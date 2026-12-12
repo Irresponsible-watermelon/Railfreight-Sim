@@ -731,7 +731,7 @@ Transform:
   m_GameObject: {fileID: 1250413990}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 3.35, y: 0, z: 0}
+  m_LocalPosition: {x: 22, y: 1.5, z: 0}
   m_LocalScale: {x: 4, y: 4, z: 4}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -786,12 +786,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 10911, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: 10915, guid: 0000000000000000f000000000000000, type: 0}
   m_Color: {r: 1, g: 0, b: 0, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.16, y: 0.16}
+  m_Size: {x: 0.2, y: 0.2}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -809,7 +809,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9abbf0fa6eed3a6428453b5e01a0c88c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  OccupiedTrack: {fileID: 1581856509}
+  OccupiedTrack: {fileID: 1671215773}
   speed: 2
   distanceFromStart: 0
   _targetPos: 0
@@ -945,17 +945,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2469829131260482483, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
   m_PrefabInstance: {fileID: 6493231221170805307}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1581856509 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
-  m_PrefabInstance: {fileID: 6493231221170805307}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa50ed56ecbd4bd47b19d5341abbaa80, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BasicTrackScript
 --- !u!1 &1599436018
 GameObject:
   m_ObjectHideFlags: 0
@@ -1025,6 +1014,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2469829131260482483, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
   m_PrefabInstance: {fileID: 241017547}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1671215773 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+  m_PrefabInstance: {fileID: 241017547}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa50ed56ecbd4bd47b19d5341abbaa80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BasicTrackScript
 --- !u!1 &1690035663
 GameObject:
   m_ObjectHideFlags: 0
