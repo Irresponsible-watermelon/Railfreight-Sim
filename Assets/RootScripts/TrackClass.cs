@@ -107,6 +107,20 @@ public abstract class TrackClass : MonoBehaviour
         return output;
 
     }
+    public NodeClass GetNextNode(NodeClass prevNode)
+    {
+        if (prevNode == StartNode)
+            return EndNode;
+        
+        if (prevNode == EndNode)
+            return StartNode;
+        
+        return null;
+    }
+    public NodeClass GetLastNode(NodeClass nextNode)
+    {
+        return GetNextNode(nextNode);
+    }
     private void GetLengths()
     {
         List<float> output = new();

@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System;
+using Unity.VisualScripting;
 public class NodeClass : MonoBehaviour
 {
     public enum NodeType
@@ -18,9 +19,25 @@ public class NodeClass : MonoBehaviour
         TRACK_MERGE,
         TRACK_DIVERGE
     }
+    public enum NodusOperandi
+    {
+        NODE_SET_POINT,
+        TRAIN_SET_POINT
+    }
+    public enum PointState
+    {
+        NORMAL_LOCKED,
+        REVERSE_LOCKED,
+        NORMAL_UNLOCKED,
+        REVERSE_UNLOCKED
+    }
 [SerializeField] private List<TrackClass> connectedTracks = new();
 [SerializeField] private NodeType type;
+[SerializeField] private NodusOperandi nodusOperandi;
+[SerializeField] private PointState _pointState;
 
+public NodusOperandi NodeMOO => nodusOperandi;
+public PointState NodeState => _pointState; 
 public IReadOnlyList<TrackClass> ConnectedTracks => connectedTracks;
 public NodeType Type => type;
 public Transform NodeTransform => this.transform;
@@ -30,10 +47,11 @@ public TrackClass InMerge;
 public TrackClass OutMain;
 public TrackClass OutDiverge;
 
+
 public void ConnectSection(TrackClass trackSection, TrackRelationshipToNode relationship)
     {
         if (trackSection != null && !connectedTracks.Contains(trackSection))
-            connectedTracks.Add(trackSection); 
+            connectedTracks.Add(trackSection);
         
         switch (relationship)
         {
@@ -72,6 +90,7 @@ public void DisConnectSection(TrackClass trackSection, TrackRelationshipToNode r
         }
 
     }
+
 public void SetType(NodeType kind)
     {
         if (connectedTracks.Count == 1 && kind == NodeType.BUFFER)
@@ -85,4 +104,75 @@ public void SetType(NodeType kind)
         else if (connectedTracks.Count >= 4 && kind == NodeType.SHUNT_POINT)
             this.type = kind;
     }
+
+
+public List<TrackClass> GetNextSections(TrackClass caller)
+{
+    
+    List<TrackClass> output = new();
+    if (caller == null)
+        return output;
+    
+    if (caller == InMain || caller == InMerge)
+        {
+            output.Add(InMain);
+
+            if (InMerge != null)
+                output.Add(InMerge);
+        }
+    else if (caller == OutMain || caller == OutDiverge)
+        {
+            output.Add(OutMain);
+
+            if (OutDiverge != null)
+                output.Add(OutDiverge);
+        }
+    return output;
+}
+private bool IsTrackSectionsUnique()
+    {
+        bool output = true; 
+
+        while (output == true)
+        {
+            if (InMain != null)
+            {
+                if (InMain == InMerge)
+                    output = false;
+                if (InMain == OutMain)
+                    output = false;
+                if (InMain = OutDiverge)
+                    output = false;
+            }
+            if (InMerge != null)
+            {
+                if (InMerge == InMain)
+                    output = false;
+                if (InMerge == OutMain)
+                    output = false;
+                if (InMerge = OutDiverge)
+                    output = false;
+            }
+            if (OutMain != null)
+            {
+                if (OutMain == InMain)
+                    output = false;
+                if (OutMain == InMerge)
+                    output = false;
+                if (OutMain == OutDiverge)
+                    output = false;
+            }
+            if (OutDiverge != null)
+            {
+                if (OutDiverge == InMain)
+                    output = false;
+                if (OutDiverge == InMerge)
+                    output = false;
+                if (OutDiverge == OutMain)
+                    output = false;
+            }
+        }
+        return output;
+    }
+
 }

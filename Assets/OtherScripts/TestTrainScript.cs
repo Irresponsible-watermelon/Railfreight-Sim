@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -21,23 +22,25 @@ public enum LocoOrientation
 [SerializeField] private float _targetPos;
 [SerializeField] TrainDirection trainDirection;
 [SerializeField] LocoOrientation locoOrientation;
-private float bin;
-[SerializeField] private float interval;
 [SerializeField] private bool HasNewTarget = false;
+[SerializeField] private NodeClass.PointState expectedPoint;
 
+private NodeClass _lastNode;
+private NodeClass _nextNode;
+public NodeClass LastNode => _lastNode;
+public NodeClass NextNode => _nextNode;
 private float DistanceFromStart
     {
         get => distanceFromStart;
         set
         {
-            if (value < 0)
-                distanceFromStart = 0;
-            else if (value > TargetPosition)
-                distanceFromStart = TargetPosition;
-            else 
-                distanceFromStart = value;
+        distanceFromStart = Mathf.Clamp(
+            value,
+            0f,
+            OccupiedTrack.SectionLength);
         }
     }
+    
 private float _distanceLeft;
 public float DistanceLeft
     {
@@ -60,7 +63,6 @@ public float TargetPosition
         }
     }
 private float TrainDistance => OccupiedTrack.FindTrainDistance(this.transform.position);
-
 private void Update()
     {
         if (OccupiedTrack == null)
@@ -70,38 +72,62 @@ private void Update()
             OnNewTargetSet();
         
     
-    if (trainDirection == TrainDirection.FORWARDS)
-        MoveForwards();
-    else if (trainDirection == TrainDirection.REVERSE)
-        MoveReverse();
+    MoveTrain();
     }
-    private void MoveForwards()
+private void MoveTrain()
     {
         SpeedSet();
-        RotationSet();
-        float stepDistance = speed * Time.deltaTime;
-        DistanceLeft -= stepDistance;
-        DistanceFromStart += stepDistance;
 
-        transform.position = OccupiedTrack.GetNewPos(DistanceFromStart, out bin);
+        if (DistanceLeft <= 0f) return;
+
+        float direction = trainDirection == TrainDirection.REVERSE ? -1f : 1f;
+
+        float stepDistance = Mathf.Min(speed * Time.deltaTime * direction, DistanceLeft);
+        float NewDistance = DistanceFromStart + (stepDistance * direction);
+        DistanceLeft -= stepDistance;
+
+        if (NewDistance >= OccupiedTrack.SectionLength)
+        {
+            float remainder = NewDistance - OccupiedTrack.SectionLength;
+
+            DistanceFromStart = OccupiedTrack.SectionLength;
+            transform.position = OccupiedTrack.GetNewPos(DistanceFromStart, out _);
+            RotationSet();
+
+            OnNextNodeReached(remainder);
+            return;
+        }
+
+        if (NewDistance <= 0f)
+        {
+            float remainder = -NewDistance;
+
+            DistanceFromStart = 0f;
+            transform.position = OccupiedTrack.GetNewPos(DistanceFromStart, out _);
+            RotationSet();
+
+            OnNextNodeReached(remainder);
+            return;
+        }
+
+        DistanceFromStart = NewDistance;
+        transform.position = OccupiedTrack.GetNewPos(DistanceFromStart, out _);
+        RotationSet();
 
     }
-    private void MoveReverse()
+private void OnNewTargetSet()
     {
-        SpeedSet();
-        RotationSet();
-        float stepDistance = speed * Time.deltaTime;
-        DistanceLeft -= stepDistance;
-        DistanceFromStart -= stepDistance;
+        if (OccupiedTrack == null) return;
+        
+        DistanceLeft = Mathf.Abs(TargetPosition);
 
-        transform.position = OccupiedTrack.GetNewPos(DistanceFromStart, out bin);
-    }
-    private void OnNewTargetSet()
-    {
-        DistanceLeft = (OccupiedTrack.SectionLength - TrainDistance) - TargetPosition;
+        if (TargetPosition < 0)
+            trainDirection = TrainDirection.REVERSE;
+        else trainDirection = TrainDirection.FORWARDS;
+
         HasNewTarget = false;
     }
-    private void RotationSet()
+private void RotationSet()
     {
         Vector3 rotationVect = OccupiedTrack.GetDirectionAtDistance(TrainDistance);
 
@@ -112,8 +138,82 @@ private void Update()
 
         transform.rotation = Quaternion.Euler(0f, 0f, angle);
     }
-    private void SpeedSet()
+private void SetLastNode()
     {
-        speed = 2f;
+        if (OccupiedTrack == null) return;
+
+        _lastNode = OccupiedTrack.GetLastNode(NextNode);
+    }
+private void SetNextNode()
+    {
+        if (OccupiedTrack == null) return;
+
+        _nextNode = OccupiedTrack.GetNextNode(LastNode);
+    }
+private void OnNextNodeReached(float remainder)
+    {
+        NodeClass reachedNode;
+
+        if (trainDirection == TrainDirection.REVERSE)
+            reachedNode = OccupiedTrack.StartNode;
+        else
+            reachedNode = OccupiedTrack.EndNode;
+
+        List<TrackClass> nextSections = reachedNode.GetNextSections(OccupiedTrack);
+
+        Debug.Log($"Reached Node {reachedNode.name}, which has {nextSections.Count} tracks available");
+
+        TrackClass nextTrack = null;
+
+        NodeClass.PointState checkAgainst;
+
+        if (reachedNode.NodeMOO == NodeClass.NodusOperandi.TRAIN_SET_POINT)
+            checkAgainst = expectedPoint;
+        else
+            checkAgainst = reachedNode.NodeState;
+        
+        if (checkAgainst == NodeClass.PointState.NORMAL_LOCKED || checkAgainst == NodeClass.PointState.NORMAL_UNLOCKED)
+        {
+            nextTrack = nextSections[0];
+        }
+        else if (checkAgainst == NodeClass.PointState.REVERSE_LOCKED || checkAgainst == NodeClass.PointState.REVERSE_UNLOCKED)
+            if (nextSections.Count >= 2)
+            {
+                nextTrack = nextSections[1];
+            }
+            else
+            {
+                Debug.Log("Reverse route unavailable");
+                DistanceLeft = 0;
+                return;
+            }
+        
+        if (nextTrack == null)
+        {
+            DistanceLeft = 0;
+            return;
+        }
+
+        EnterNextSection(nextTrack, reachedNode, remainder);
+    }
+private void EnterNextSection(TrackClass nextTrack, NodeClass entryNode, float remainder)
+    {
+        OccupiedTrack = nextTrack;
+
+        if (entryNode == nextTrack.StartNode)
+        {
+            trainDirection = TrainDirection.FORWARDS;
+            DistanceFromStart = remainder;
+        }
+        else if (entryNode == nextTrack.EndNode)
+        {
+            trainDirection = TrainDirection.REVERSE;
+            DistanceFromStart = nextTrack.SectionLength - remainder;
+        } 
+
+    }
+private void SpeedSet()
+    {
+        return;
     }
 }
