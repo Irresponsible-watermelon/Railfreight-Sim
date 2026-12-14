@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using Unity.Hierarchy;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -77,6 +79,11 @@ private void Update()
     
     MoveTrain();
     }
+
+private void Start()
+    {
+        StartCoroutine(DemoSequence());
+    }
 private void MoveTrain()
     {
         SpeedSet();
@@ -134,8 +141,10 @@ private void RotationSet()
     {
         Vector3 rotationVect = OccupiedTrack.GetDirectionAtDistance(DistanceFromStart);
 
-        if ((trainDirection == TrainDirection.REVERSE && locoOrientation == LocoOrientation.NORMAL) || (trainDirection == TrainDirection.FORWARDS && locoOrientation == LocoOrientation.REVERSE))
-            rotationVect *= -1;
+        if (locoOrientation == LocoOrientation.REVERSE)
+            this.GetComponent<SpriteRenderer>().flipX = true;
+        else
+            this.GetComponent<SpriteRenderer>().flipX = false;
         
         float angle = Mathf.Atan2(rotationVect.y, rotationVect.x) * Mathf.Rad2Deg;
 
@@ -159,18 +168,37 @@ private void OnNextNodeReached(float remainder)
         bool hasRev = false;
 
         if (trainDirection == TrainDirection.REVERSE)
-            reachedNode = OccupiedTrack.StartNode;
+            {
+                reachedNode = OccupiedTrack.StartNode;
 
-            if (reachedNode.Type == NodeClass.NodeType.POINT_OUT)
-                hasRev = true;
-        
+                if (reachedNode.Type == NodeClass.NodeType.POINT_IN)
+                    hasRev = true;
+            }
+
         else
+        {
             reachedNode = OccupiedTrack.EndNode;
             
             if (reachedNode.Type == NodeClass.NodeType.POINT_OUT)
                 hasRev = true;
+        }
+        if (reachedNode == null)
+        {
+            Debug.Log($"Reached Node on track {OccupiedTrack.name} null");
+            DistanceLeft = 0;
+            return;
+        }
+
+        Debug.Log($"OccupiedTrack: {OccupiedTrack.name}");
 
         List<TrackClass> nextSections = reachedNode.GetNextSections(OccupiedTrack);
+
+        if (nextSections == null || nextSections.Count == 0)
+        {
+            Debug.Log($"Node {reachedNode.name} has no available sections");
+            DistanceLeft = 0f;
+            return;
+        }
 
         Debug.Log($"Reached Node {reachedNode.name}, which has {nextSections.Count} tracks available");
 
@@ -179,11 +207,14 @@ private void OnNextNodeReached(float remainder)
         NodeClass.PointState checkAgainst;
 
         if (reachedNode.NodeMOO == NodeClass.NodusOperandi.TRAIN_SET_POINT)
-            checkAgainst = expectedPoint;
+            {   
+                checkAgainst = expectedPoint;
+                reachedNode.SetPointState(expectedPoint);
+            }      
         else
             checkAgainst = reachedNode.NodeState;
         
-        if ( !hasRev || checkAgainst == NodeClass.PointState.NORMAL_LOCKED || checkAgainst == NodeClass.PointState.NORMAL_UNLOCKED)
+        if (!hasRev || checkAgainst == NodeClass.PointState.NORMAL_LOCKED || checkAgainst == NodeClass.PointState.NORMAL_UNLOCKED)
         {
             nextTrack = nextSections[0];
         }
@@ -232,6 +263,38 @@ private void EnterNextSection(TrackClass nextTrack, NodeClass entryNode, float r
     }
 private void SpeedSet()
     {
-        return;
+        if (speed > 0.5f && DistanceLeft <= 8)
+            speed -= 0.01f;
+        else if (speed < 3 && DistanceLeft >5)
+            speed += 0.01f;
+
+        speed = Mathf.Clamp(speed, 0.5f, 3f);
+    }
+
+IEnumerator DemoSequence()
+    {
+        expectedPoint = NodeClass.PointState.NORMAL_LOCKED;
+        TargetPosition = 30;
+        locoOrientation = LocoOrientation.NORMAL;
+        HasNewTarget = true;
+
+        yield return new WaitUntil(() => (DistanceLeft <= DISTANCE_TOLERANCE));
+
+        TargetPosition = -25;
+        locoOrientation = LocoOrientation.REVERSE;
+        HasNewTarget = true;
+
+        yield return new WaitUntil(() => (DistanceLeft <= DISTANCE_TOLERANCE));
+
+        expectedPoint = NodeClass.PointState.REVERSE_LOCKED;
+        TargetPosition = 30;
+        locoOrientation = LocoOrientation.NORMAL;
+        HasNewTarget = true;
+
+        yield return new WaitUntil(() => (DistanceLeft <= DISTANCE_TOLERANCE));
+
+        TargetPosition = -25;
+        locoOrientation = LocoOrientation.REVERSE;
+        HasNewTarget = true;
     }
 }

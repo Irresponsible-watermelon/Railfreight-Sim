@@ -620,7 +620,11 @@ MonoBehaviour:
         m_SelectedSource:
           rid: -2
         m_Provider2DCache:
-          rid: -2
+          rid: 9195468966280560763
+    - rid: 9195468966280560763
+      type: {class: 'Provider2DCache`1[[UnityEngine.Rendering.Universal.Light2DProvider, Unity.RenderPipelines.Universal.2D.Runtime]]', ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_Cache: []
 --- !u!4 &619394802
 Transform:
   m_ObjectHideFlags: 0
@@ -731,7 +735,7 @@ GameObject:
   - component: {fileID: 1250413991}
   - component: {fileID: 1250413993}
   - component: {fileID: 1250413992}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: TestTrain
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -802,8 +806,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 10915, guid: 0000000000000000f000000000000000, type: 0}
-  m_Color: {r: 1, g: 0, b: 0, a: 1}
+  m_Sprite: {fileID: 2715653457741312609, guid: afc69edcfbdc59e4a98af00a4d278868, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -1164,6 +1168,14 @@ PrefabInstance:
       propertyPath: OutDiverge
       value: 
       objectReference: {fileID: 1671215773}
+    - target: {fileID: 5704555782934959849, guid: bd6aa31b8588a1248982b8b255894830, type: 3}
+      propertyPath: _pointState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5704555782934959849, guid: bd6aa31b8588a1248982b8b255894830, type: 3}
+      propertyPath: nodusOperandi
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5704555782934959849, guid: bd6aa31b8588a1248982b8b255894830, type: 3}
       propertyPath: connectedTracks.Array.size
       value: 3

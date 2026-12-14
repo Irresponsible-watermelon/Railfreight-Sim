@@ -106,9 +106,30 @@ public void SetType(NodeType kind)
             this.type = kind;
     }
 
+public bool SetPointState(PointState newState)
+    {
+        if (nodusOperandi == NodusOperandi.NODE_SET_POINT)
+            return false;
+        
+        _pointState = newState;
+
+        return true;
+    }
 
 public List<TrackClass> GetNextSections(TrackClass caller)
 {
+    Debug.Log($"Caller: {caller.name}");
+
+    if (InMain != null)
+        Debug.Log($"InMain: {InMain.name}");
+    
+    if (OutMain != null)
+        Debug.Log($"OutMain: {OutMain.name}");
+    if (InMerge != null)
+        Debug.Log($"InMerge: {InMerge.name}");
+    if (OutDiverge != null)
+        Debug.Log($"OutDiverge: {OutDiverge.name}");
+
     
     List<TrackClass> output = new();
     if (caller == null)
@@ -116,17 +137,19 @@ public List<TrackClass> GetNextSections(TrackClass caller)
     
     if (caller == InMain || caller == InMerge)
         {
-            output.Add(InMain);
-
-            if (InMerge != null)
-                output.Add(InMerge);
-        }
-    else if (caller == OutMain || caller == OutDiverge)
-        {
-            output.Add(OutMain);
+            if (OutMain != null)
+                output.Add(OutMain);
 
             if (OutDiverge != null)
                 output.Add(OutDiverge);
+        }
+    else if (caller == OutMain || caller == OutDiverge)
+        {
+            if (InMain != null)
+                output.Add(InMain);
+
+            if (InMerge != null)
+                output.Add(InMerge);
         }
     return output;
 }
@@ -142,7 +165,7 @@ private bool IsTrackSectionsUnique()
                     output = false;
                 if (InMain == OutMain)
                     output = false;
-                if (InMain = OutDiverge)
+                if (InMain == OutDiverge)
                     output = false;
             }
             if (InMerge != null)
@@ -151,7 +174,7 @@ private bool IsTrackSectionsUnique()
                     output = false;
                 if (InMerge == OutMain)
                     output = false;
-                if (InMerge = OutDiverge)
+                if (InMerge == OutDiverge)
                     output = false;
             }
             if (OutMain != null)
@@ -172,6 +195,7 @@ private bool IsTrackSectionsUnique()
                 if (OutDiverge == OutMain)
                     output = false;
             }
+            break;
         }
         return output;
     }
