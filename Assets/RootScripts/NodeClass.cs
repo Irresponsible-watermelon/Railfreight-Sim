@@ -7,7 +7,8 @@ public class NodeClass : MonoBehaviour
     public enum NodeType
     {
         BUFFER,
-        POINT,
+        POINT_IN,
+        POINT_OUT,
         SEC_DIV,
         SHUNT_POINT,
         LINE_PORTAL
@@ -99,7 +100,7 @@ public void SetType(NodeType kind)
             this.type = kind;
         else if (connectedTracks.Count == 2 && kind == NodeType.SEC_DIV)
             this.type = kind;
-        else if (connectedTracks.Count == 3 && kind == NodeType.POINT)
+        else if (connectedTracks.Count == 3 && (kind == NodeType.POINT_IN || kind == NodeType.POINT_OUT))
             this.type = kind;
         else if (connectedTracks.Count >= 4 && kind == NodeType.SHUNT_POINT)
             this.type = kind;

@@ -19,14 +19,16 @@ public abstract class TrackClass : MonoBehaviour
             BY_HEIARCHY,
             BY_DIRECTION,
         }
+    private const float DISTANCE_TOLERANCE = 0.0001f;
+    private const float COLLISION_TOLERANCE = 0.001f;
     [SerializeField] public NodeClass StartNode;
     [SerializeField] public NodeClass EndNode;
     [SerializeField] private TrackDirection Direction;
-    [SerializeField] private SortMode sortBy = SortMode.BY_DIRECTION;
+    [SerializeField] private SortMode sortBy = SortMode.BY_HEIARCHY;
     [SerializeField] private bool hasPathPoints;
     [SerializeField] private GameObject pathPointContainer;
-    [SerializeField] private NodeClass.TrackRelationshipToNode relToStartNode;
-    [SerializeField] private NodeClass.TrackRelationshipToNode relToEndNode; 
+    [SerializeField] public NodeClass.TrackRelationshipToNode relToStartNode;
+    [SerializeField] public NodeClass.TrackRelationshipToNode relToEndNode; 
     private float sectionLength;
 
     public bool HasPathPoints => hasPathPoints;
@@ -42,20 +44,21 @@ public abstract class TrackClass : MonoBehaviour
     //Utility methods
     public virtual Vector3 GetNewPos(float travelDistance, out float remainder)
     {
-        Vector3 output = VectorPoints[^1].position;
+        Vector3 output = this.transform.position;
         remainder = 0;
 
+        if (VectorPoints == null || VectorPoints.Count < 2)
+            return output;
+        else output = VectorPoints[^1].position;
+        
         if (travelDistance < 0)
             travelDistance += this.sectionLength;
 
-        if (travelDistance > this.sectionLength)
+        if (travelDistance > this.sectionLength - DISTANCE_TOLERANCE)
         {
             remainder = travelDistance - sectionLength;
             travelDistance = this.sectionLength;
         }
-        if (VectorPoints == null || VectorPoints.Count < 2)
-            return output;
-        
         for (int i = 0; i < VectorPoints.Count - 1; i++)
         {
             Vector3 a = VectorPoints[i].position;
@@ -76,10 +79,7 @@ public abstract class TrackClass : MonoBehaviour
         return output;
 
     }
-    public virtual float FindTrainDistance(Vector3 trainPosition)
-    {
-        return Vector3.Distance(StartNode.NodePosition, trainPosition);
-    }
+
     public Vector3 GetDirectionAtDistance(float distance)
     {
         Vector3 output = Vector3.zero;
@@ -136,7 +136,7 @@ public abstract class TrackClass : MonoBehaviour
         SegmentLengths = new List<float>(output);
         sectionLength = SegmentLengths.Sum();
     }
-    public void GetPoints()
+    public void SetPoints()
     {
         if (PathPointContainer == null) return; 
         PathPoints = new();
@@ -148,19 +148,15 @@ public abstract class TrackClass : MonoBehaviour
         if (PathPoints.Count == 0)
             hasPathPoints = false;
         else hasPathPoints = true;
+        if (hasPathPoints && sortBy == SortMode.BY_DIRECTION)
+            SortPoints(PathPoints, this.Direction);
         
         if(StartNode != null)
             VectorPoints.Add(StartNode.transform);
+
         VectorPoints.AddRange(PathPoints);
         if(EndNode != null)
             VectorPoints.Add(EndNode.transform);
-        
-        if (sortBy == SortMode.BY_DIRECTION)
-        {
-            SortPoints(PathPoints, this.Direction);
-            SortPoints(VectorPoints, this.Direction);            
-        }
-
         }
     private void SortPoints(List<Transform> list,TrackDirection direction)
     {
@@ -239,7 +235,7 @@ public abstract class TrackClass : MonoBehaviour
     // Lifecycle functions
     protected virtual void OnEnable()
     {
-        GetPoints();
+        SetPoints();
         GetLengths();
 
         if (StartNode != null)
