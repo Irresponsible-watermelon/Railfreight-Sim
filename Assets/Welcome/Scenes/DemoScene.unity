@@ -301,6 +301,34 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5254528005612283326, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Positions.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5254528005612283326, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Positions.Array.data[0].x
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 5254528005612283326, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Positions.Array.data[1].x
+      value: 24
+      objectReference: {fileID: 0}
+    - target: {fileID: 5254528005612283326, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Positions.Array.data[1].y
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5254528005612283326, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Positions.Array.data[1].z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5254528005612283326, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Positions.Array.data[2].x
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 5254528005612283326, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Positions.Array.data[2].y
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: EndNode
       value: 
@@ -326,6 +354,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: VectorPoints.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: 'PathPoints.Array.data[0]'
       value: 
       objectReference: {fileID: 4153581332170302062}
@@ -337,6 +369,18 @@ PrefabInstance:
       propertyPath: SegmentLengths.Array.size
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: 'VectorPoints.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1261888852}
+    - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: 'VectorPoints.Array.data[1]'
+      value: 
+      objectReference: {fileID: 4153581332170302062}
+    - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: 'VectorPoints.Array.data[2]'
+      value: 
+      objectReference: {fileID: 133505968}
     - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: 'setPathPoints.Array.data[0]'
       value: 
@@ -476,7 +520,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -894,6 +938,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5254528005612283326, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Positions.Array.data[0].x
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 5254528005612283326, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Positions.Array.data[1].x
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 5254528005612283326, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Positions.Array.data[1].z
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: EndNode
       value: 
@@ -911,9 +967,21 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: VectorPoints.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: SegmentLengths.Array.size
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: 'VectorPoints.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1261888852}
+    - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: 'VectorPoints.Array.data[1]'
+      value: 
+      objectReference: {fileID: 226260900}
     - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: 'SegmentLengths.Array.data[0]'
       value: 20
@@ -1370,6 +1438,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5254528005612283326, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Positions.Array.data[1].z
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: EndNode
       value: 
@@ -1391,9 +1463,21 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: VectorPoints.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: SegmentLengths.Array.size
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: 'VectorPoints.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1759269183}
+    - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: 'VectorPoints.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1261888852}
     - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: 'SegmentLengths.Array.data[0]'
       value: 20

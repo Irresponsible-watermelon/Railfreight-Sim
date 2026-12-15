@@ -37,8 +37,8 @@ public abstract class TrackClass : MonoBehaviour
     public List<float> SegmentLengths = new();
 
     // Vector points = path points + node points
-    public List<Transform> PathPoints = new();
-    private List<Transform> VectorPoints = new();
+    private List<Transform> PathPoints = new();
+    public List<Transform> VectorPoints = new();
     public Transform PathPointContainer => pathPointContainer.transform;
 
     //Utility methods
