@@ -101,7 +101,7 @@ private void MoveTrain()
             float remainder = Mathf.Max(0f, NewDistance - OccupiedTrack.SectionLength);
 
             DistanceFromStart = OccupiedTrack.SectionLength;
-            transform.position = OccupiedTrack.GetNewPos(DistanceFromStart, out _);
+            transform.position = OccupiedTrack.GetPosAtDistance(DistanceFromStart, out _);
             RotationSet();
 
             OnNextNodeReached(remainder);
@@ -113,7 +113,7 @@ private void MoveTrain()
             float remainder = Mathf.Max(-NewDistance);
 
             DistanceFromStart = 0f;
-            transform.position = OccupiedTrack.GetNewPos(DistanceFromStart, out _);
+            transform.position = OccupiedTrack.GetPosAtDistance(DistanceFromStart, out _);
             RotationSet();
 
             OnNextNodeReached(remainder);
@@ -121,7 +121,7 @@ private void MoveTrain()
         }
 
         DistanceFromStart = NewDistance;
-        transform.position = OccupiedTrack.GetNewPos(DistanceFromStart, out _);
+        transform.position = OccupiedTrack.GetPosAtDistance(DistanceFromStart, out _);
         RotationSet();
 
     }
@@ -257,7 +257,7 @@ private void EnterNextSection(TrackClass nextTrack, NodeClass entryNode, float r
             DistanceFromStart = nextTrack.SectionLength - remainder;
         } 
 
-        transform.position = OccupiedTrack.GetNewPos(distanceFromStart, out _);
+        transform.position = OccupiedTrack.GetPosAtDistance(distanceFromStart, out _);
         RotationSet();
 
     }

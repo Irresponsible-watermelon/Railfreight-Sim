@@ -42,7 +42,7 @@ public abstract class TrackClass : MonoBehaviour
     public Transform PathPointContainer => pathPointContainer.transform;
 
     //Utility methods
-    public virtual Vector3 GetNewPos(float travelDistance, out float remainder)
+    public virtual Vector3 GetPosAtDistance(float Distance, out float remainder)
     {
         Vector3 output = this.transform.position;
         remainder = 0;
@@ -51,13 +51,13 @@ public abstract class TrackClass : MonoBehaviour
             return output;
         else output = VectorPoints[^1].position;
         
-        if (travelDistance < 0)
-            travelDistance += this.sectionLength;
+        if (Distance < 0)
+            Distance += this.sectionLength;
 
-        if (travelDistance > this.sectionLength - DISTANCE_TOLERANCE)
+        if (Distance > this.sectionLength - DISTANCE_TOLERANCE)
         {
-            remainder = travelDistance - sectionLength;
-            travelDistance = this.sectionLength;
+            remainder = Distance - sectionLength;
+            Distance = this.sectionLength;
         }
         for (int i = 0; i < VectorPoints.Count - 1; i++)
         {
@@ -67,14 +67,14 @@ public abstract class TrackClass : MonoBehaviour
             if (SegmentLengths[i] <= Mathf.Epsilon)
                 continue;
 
-            if (travelDistance <= SegmentLengths[i])
+            if (Distance <= SegmentLengths[i])
             {
-                float t = travelDistance / SegmentLengths[i];
+                float t = Distance / SegmentLengths[i];
                 output = Vector3.Lerp(a,b,t);
                 return output;
             }
             else
-                travelDistance -= SegmentLengths[i];
+                Distance -= SegmentLengths[i];
         }
         return output;
 
