@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Encodings.Web;
+using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEngine;
 [ExecuteAlways]
@@ -29,6 +30,7 @@ private const float RAIL_GAP = 0.24f;
 private const float BED_WIDTH = 0.8f;
 private const float RAIL_WIDTH = 0.060f;
 private const float TIP_LENGTH = 1f;
+private const float MITRE_TOLERANCE = 0.001f;
 
 private Vector3 StartTipEnd;
 private Vector3 EndTipEnd;
@@ -40,6 +42,8 @@ private Color PointUnsetCol = new Color(0.533f, 0.055f, 0.055f, 1.000f);
 private Color BedCol = new Color(0.3f, 0.3f, 0.3f);
 private Color TrackVoidCol =new Color (0.4f, 0.4f, 0.4f);
 
+private bool isStartBevel;
+private bool isEndBevel;
 private NodeClass.NodeType StartNodeType;
 private NodeClass.NodeType EndNodeType;
     void Start()
@@ -71,9 +75,10 @@ private NodeClass.NodeType EndNodeType;
     public void UpdateTrackVisuals()
     {
         SetBedRendererPoints();
-
         SetRailRendererPoints();
-        
+
+        HandleTipAngle(false);
+        HandleTipAngle(true);        
     }
 
     void SetBedRendererPoints()
@@ -90,7 +95,6 @@ private NodeClass.NodeType EndNodeType;
 
     void SetRailRendererPoints()
     {   
-        /// Need to add the mitre joint thingy
         LeftRailRenderer.positionCount = ParentTrack.VectorPoints.Count;
         var LeftRailPoints = new Vector3[ParentTrack.VectorPoints.Count];
         
@@ -162,7 +166,7 @@ private NodeClass.NodeType EndNodeType;
         else
             tangent = ParentTrack.GetDirectionAtDistance(TIP_LENGTH).normalized;
         
-        Vector3 normal = new Vector3(-tangent.y, tangent.x, 0f);
+        Vector3 normal = new(-tangent.y, tangent.x, 0f);
 
     leftTipPos = TipEnd + normal * (RAIL_GAP / 2f);
     rightTipPos = TipEnd - normal * (RAIL_GAP / 2f);    
@@ -182,4 +186,190 @@ private NodeClass.NodeType EndNodeType;
         leftEndPos = ParentTrack.VectorPoints[VectorPointIndex].transform.position + normal * (RAIL_GAP / 2f);
         rightEndPos = ParentTrack.VectorPoints[VectorPointIndex].transform.position - normal * (RAIL_GAP / 2f); 
     }
+
+    void HandleTipAngle(bool isEndNode)
+    {
+        Vector3 tangentParent;
+        Vector3 tangentOther;
+        NodeClass node;
+        if (!isEndNode && ParentTrack.relToStartNode == NodeClass.TrackRelationshipToNode.TRACK_DIVERGE)
+        {
+            node = ParentTrack.StartNode;
+            isStartBevel = false;
+            tangentParent = ParentTrack.GetDirectionAtDistance(0f).normalized;
+
+            tangentOther = node.InMain.GetDirectionAtDistance(node.InMain.SectionLength).normalized;
+        }
+        else if (isEndNode && ParentTrack.relToEndNode == NodeClass.TrackRelationshipToNode.TRACK_MERGE)
+        {
+            node = ParentTrack.EndNode;
+            isEndBevel = false;
+            tangentParent = ParentTrack.GetDirectionAtDistance(ParentTrack.SectionLength).normalized;
+
+            tangentOther = node.OutMain.GetDirectionAtDistance(0f).normalized;
+        }
+        else return;
+
+        Vector3 normalParent = new Vector3(-tangentParent.y, tangentParent.x, 0f);
+        Vector3 normalOther = new Vector3(-tangentOther.y, tangentOther.x, 0f);
+
+        Vector3 normalAverage = (normalParent + normalOther).normalized;
+
+        float halfGap = RAIL_GAP / 2f;
+        float projection = Vector3.Dot(normalAverage, normalOther);
+        float maxMiterLength = RAIL_GAP * 2f;
+
+        Vector3 miterOffset;
+        
+        
+        if (Mathf.Abs(projection) > MITRE_TOLERANCE)
+        {
+            miterOffset = normalAverage * (halfGap / projection);
+
+            if (miterOffset.magnitude <= maxMiterLength)
+            {
+                Vector3 leftJoinPos = (Vector3)node.NodePosition + miterOffset;
+                Vector3 rightJoinPos = (Vector3)node.NodePosition - miterOffset;
+
+                if (isEndNode)
+                {
+                    LeftRailEndRenderer.SetPosition(0, leftJoinPos);
+                    RightRailEndRenderer.SetPosition(0, rightJoinPos);
+                }
+                else
+                {
+                    LeftRailStartRenderer.SetPosition(0, leftJoinPos);
+                    RightRailStartRenderer.SetPosition(0, rightJoinPos);
+                }
+            }
+            else
+            {
+                SetBevel(node, normalParent, normalOther);
+            }
+        }
+        else
+        {
+            SetBevel(node, normalParent, normalOther);
+        } 
+    }
+    // Bevel/tip utilities
+    bool SetBevel(NodeClass node, Vector3 normalParent, Vector3 normalOther)
+    {
+        Vector3 nodePos = node.NodePosition;
+        float halfGap = RAIL_GAP / 2f;
+
+        Vector3 parentLeft = nodePos + normalParent * halfGap;
+        Vector3 otherLeft = nodePos + normalOther * halfGap;
+        Vector3 parentRight = nodePos - normalParent * halfGap;
+        Vector3 otherRight = nodePos - normalOther * halfGap;
+        
+        LineRenderer leftBevelRenderer;
+        LineRenderer rightBevelRenderer;
+
+        GetBevelRenderers(node, out leftBevelRenderer, out rightBevelRenderer);
+        if (leftBevelRenderer == null || rightBevelRenderer == null)
+            return false;
+
+        leftBevelRenderer.positionCount = 2;
+        leftBevelRenderer.SetPositions(new[] { parentLeft, otherLeft});
+
+        rightBevelRenderer.positionCount = 2;
+        rightBevelRenderer.SetPositions(new[] {parentRight, otherRight});
+
+        if (node == ParentTrack.StartNode)
+            isStartBevel = true;
+        else if (node == ParentTrack.EndNode)
+            isEndBevel = true;
+        
+        return true;
+    }
+    bool GetBevelRenderers(NodeClass node, out LineRenderer leftRenderer, out LineRenderer rightRenderer)
+    {
+        if (node == null)
+        {
+            Debug.Log($"Invalid node");
+            leftRenderer = null;
+            rightRenderer = null;
+            return false;
+        }
+        
+        Transform leftObject = node.transform.Find("BackupBevels/LeftBevel");
+        Transform rightObject = node.transform.Find("BackupBevels/RightBevel");
+
+        if (leftObject == null)
+            Debug.Log($"Left Bevel Renderer object not found on {node.name}");
+        if (rightObject == null)
+            Debug.Log($"Right Bevel Renderer object not found on {node.name}");
+        if (leftObject == null || rightObject == null)
+        {
+            leftRenderer = rightRenderer = null;
+            return false;
+        }
+
+        leftRenderer = leftObject.GetComponent<LineRenderer>();
+        rightRenderer = rightObject.GetComponent<LineRenderer>();
+
+        if (leftRenderer == null)
+            Debug.Log($"No Left Bevel Renderer found on {node.name}");
+        if (rightRenderer == null)
+            Debug.Log($"No Right Bevel Renderer found on {node.name}");
+        if (leftRenderer == null || rightRenderer == null)
+            return false;
+        else return true;
+    }
+    bool SetTipColour(Color color, NodeClass atNode)
+    {
+        if (atNode == null)
+            return false;
+        
+        List<LineRenderer> renderers = new();
+
+        if (atNode == ParentTrack.StartNode)
+        {
+            renderers = new() {leftRailStartRenderer, rightRailStartRenderer};
+            
+            if (isStartBevel)
+            {
+                GetBevelRenderers(atNode, out LineRenderer left, out LineRenderer right);
+
+                if (left != null && right != null)
+                {
+                    renderers.Add(left);
+                    renderers.Add(right);
+                }
+            }
+        }
+        else if (atNode == ParentTrack.EndNode)
+        {
+            renderers = new() {leftRailEndRenderer, rightRailEndRenderer};
+
+            if (isEndBevel)
+            {
+                GetBevelRenderers(atNode, out LineRenderer left, out LineRenderer right);
+
+                if (left != null && right != null)
+                {
+                    renderers.Add(left);
+                    renderers.Add(right);
+                }
+            }
+        }
+
+        bool temp = SetRendererColor(color, renderers);
+        if (temp == true)
+            return true;
+        else return false;
+    }
+    bool SetRendererColor(Color color, List<LineRenderer> renderers)
+    {
+        if (renderers == null || renderers.Count == 0)
+            return false;
+        else foreach(LineRenderer renderer in renderers)
+        {
+            renderer.startColor = color;
+            renderer.endColor = color;
+        }
+        return true;
+    }
+
 }
