@@ -54,10 +54,10 @@ private NodeClass.NodeType EndNodeType;
         
 
         BedRenderer.startColor = BedRenderer.endColor = BedCol;
-        LeftRailStartRenderer.startColor = LeftRailStartRenderer.endColor = Color.clear;
-        RightRailStartRenderer.startColor = RightRailStartRenderer.endColor = Color.clear;
-        LeftRailEndRenderer.startColor = LeftRailEndRenderer.endColor = Color.clear;
-        RightRailEndRenderer.startColor = RightRailEndRenderer.endColor = Color.clear;
+        LeftRailStartRenderer.startColor = LeftRailStartRenderer.endColor = Color.red;
+        RightRailStartRenderer.startColor = RightRailStartRenderer.endColor = Color.red;
+        LeftRailEndRenderer.startColor = LeftRailEndRenderer.endColor = Color.red;
+        RightRailEndRenderer.startColor = RightRailEndRenderer.endColor = Color.red;
 
 
         StartNodeType = ParentTrack.StartNode.Type;
@@ -90,6 +90,7 @@ private NodeClass.NodeType EndNodeType;
 
     void SetRailRendererPoints()
     {   
+        /// Need to add the mitre joint thingy
         LeftRailRenderer.positionCount = ParentTrack.VectorPoints.Count;
         var LeftRailPoints = new Vector3[ParentTrack.VectorPoints.Count];
         
@@ -105,6 +106,7 @@ private NodeClass.NodeType EndNodeType;
 
             pos.y += RAIL_GAP;
             LeftRailPoints[i] = pos;
+            NormaliseRails(i, out LeftRailPoints[i], out RightRailPoints[i]);
         }
 
         LeftRailRenderer.SetPositions(LeftRailPoints);
@@ -116,7 +118,7 @@ private NodeClass.NodeType EndNodeType;
         RightRailStartRenderer.positionCount = 2;
         var RightRailStartPoints = new Vector3[2];
 
-        NormaliseTips(false, StartTipEnd, out LeftRailStartPoints[0], out RightRailStartPoints[0]);
+        NormaliseTips(false, ParentTrack.StartNode.NodePosition, out LeftRailStartPoints[0], out RightRailStartPoints[0]);
         NormaliseTips(false, StartTipEnd, out LeftRailStartPoints[1], out RightRailStartPoints[1]);
 
         LeftRailStartRenderer.SetPositions(LeftRailStartPoints);
@@ -129,7 +131,7 @@ private NodeClass.NodeType EndNodeType;
         RightRailEndRenderer.positionCount = 2;
         var RightRailEndPoints = new Vector3[2];
 
-        NormaliseTips(true, EndTipEnd, out LeftRailEndPoints[0], out RightRailEndPoints[0]);
+        NormaliseTips(true, ParentTrack.EndNode.NodePosition, out LeftRailEndPoints[0], out RightRailEndPoints[0]);
         NormaliseTips(true, EndTipEnd, out LeftRailEndPoints[1], out RightRailEndPoints[1]);
 
         LeftRailEndRenderer.SetPositions(LeftRailEndPoints);
@@ -165,5 +167,19 @@ private NodeClass.NodeType EndNodeType;
     leftTipPos = TipEnd + normal * (RAIL_GAP / 2f);
     rightTipPos = TipEnd - normal * (RAIL_GAP / 2f);    
 
+    }
+    void NormaliseRails(int VectorPointIndex, out Vector3 leftEndPos, out Vector3 rightEndPos)
+    {
+        float distance = 0f;
+        for (int i = 0; i < VectorPointIndex; i++)
+        {
+            distance += ParentTrack.SegmentLengths[i];
+        }
+        
+        Vector3 tangent = ParentTrack.GetDirectionAtDistance(distance).normalized;
+        Vector3 normal = new Vector3 (-tangent.y, tangent.x, 0f);
+
+        leftEndPos = ParentTrack.VectorPoints[VectorPointIndex].transform.position + normal * (RAIL_GAP / 2f);
+        rightEndPos = ParentTrack.VectorPoints[VectorPointIndex].transform.position - normal * (RAIL_GAP / 2f); 
     }
 }
