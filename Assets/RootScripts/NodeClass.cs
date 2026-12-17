@@ -11,7 +11,8 @@ public class NodeClass : MonoBehaviour
         POINT_OUT,
         SEC_DIV,
         SHUNT_POINT,
-        LINE_PORTAL
+        LINE_PORTAL,
+        FLAT_CROSS
     }
     public enum TrackRelationshipToNode
     {
@@ -102,13 +103,15 @@ public void SetType(NodeType kind)
             this.type = kind;
         else if (connectedTracks.Count == 3 && (kind == NodeType.POINT_IN || kind == NodeType.POINT_OUT))
             this.type = kind;
-        else if (connectedTracks.Count >= 4 && kind == NodeType.SHUNT_POINT)
+        else if (connectedTracks.Count >= 3 && kind == NodeType.SHUNT_POINT)
+            this.type = kind;
+        else if (connectedTracks.Count == 4 && kind == NodeType.FLAT_CROSS)
             this.type = kind;
     }
 
 public bool SetPointState(PointState newState)
     {
-        if (nodusOperandi == NodusOperandi.NODE_SET_POINT)
+        if (nodusOperandi == NodusOperandi.NODE_SET_POINT || Type == NodeType.FLAT_CROSS)
             return false;
         
         _pointState = newState;
@@ -135,22 +138,37 @@ public List<TrackClass> GetNextSections(TrackClass caller)
     if (caller == null)
         return output;
     
-    if (caller == InMain || caller == InMerge)
+    if (Type != NodeType.FLAT_CROSS)
         {
-            if (OutMain != null)
-                output.Add(OutMain);
+            if (caller == InMain || caller == InMerge)
+                {
+                    if (OutMain != null)
+                        output.Add(OutMain);
 
-            if (OutDiverge != null)
-                output.Add(OutDiverge);
+                    if (OutDiverge != null)
+                        output.Add(OutDiverge);
+                }
+            else if (caller == OutMain || caller == OutDiverge)
+                {
+                    if (InMain != null)
+                        output.Add(InMain);
+
+                    if (InMerge != null)
+                        output.Add(InMerge);
+                }
         }
-    else if (caller == OutMain || caller == OutDiverge)
+    else if (Type == NodeType.FLAT_CROSS)
         {
-            if (InMain != null)
+            if (caller == InMain && OutMain != null)
+                output.Add(OutMain);
+            else if (caller == OutMain && InMain != null)
                 output.Add(InMain);
-
-            if (InMerge != null)
+            else if (caller == InMerge && OutDiverge != null)
+                output.Add(OutDiverge);
+            else if (caller == OutDiverge && InMerge != null)
                 output.Add(InMerge);
         }
+
     return output;
 }
 private bool IsTrackSectionsUnique()

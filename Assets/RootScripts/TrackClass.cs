@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
+using System;
 
 [ExecuteAlways]
 public abstract class TrackClass : MonoBehaviour
@@ -19,6 +20,8 @@ public abstract class TrackClass : MonoBehaviour
             BY_HEIARCHY,
             BY_DIRECTION,
         }
+    
+    public static event Action<TrackClass> WhoOnTrack;
     private const float DISTANCE_TOLERANCE = 0.0001f;
     private const float COLLISION_TOLERANCE = 0.001f;
     [SerializeField] public NodeClass StartNode;
@@ -30,11 +33,13 @@ public abstract class TrackClass : MonoBehaviour
     [SerializeField] public NodeClass.TrackRelationshipToNode relToStartNode;
     [SerializeField] public NodeClass.TrackRelationshipToNode relToEndNode; 
     private float sectionLength;
-
+    public List<GameObject> VehicleList;
+    
     public bool HasPathPoints => hasPathPoints;
     public TrackDirection direction => Direction; 
     public float SectionLength => sectionLength;
     public List<float> SegmentLengths = new();
+    public bool hasRouteSet;
 
     // Vector points = path points + node points
     private List<Transform> PathPoints = new();
@@ -231,6 +236,13 @@ public abstract class TrackClass : MonoBehaviour
                 0.3f
             );
         }
+    }
+    public List<GameObject> GetOccupants()
+    {
+        WhoOnTrack?.Invoke(this);
+        if (VehicleList.Count > 0 && VehicleList != null)
+            return VehicleList;
+        else return null;
     }
     // Lifecycle functions
     protected virtual void OnEnable()

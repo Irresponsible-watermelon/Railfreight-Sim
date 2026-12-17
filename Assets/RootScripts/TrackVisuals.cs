@@ -1,16 +1,9 @@
-using System;
 using System.Collections.Generic;
-using System.Text.Encodings.Web;
-using Unity.GraphToolkit.Editor;
-using Unity.Mathematics;
-using Unity.VisualScripting;
 using UnityEngine;
 [ExecuteAlways]
 public class TrackVisuals : MonoBehaviour
 {
-/// <summary>
-/// Rendering mostly sorted, add a little square that covers up any overspill at the end of main track ins and start of main track outs
-/// </summary>
+// Renderers
 [SerializeField] private TrackClass parentTrack;
 [SerializeField] private LineRenderer bedRenderer;
 [SerializeField] private LineRenderer leftRailRenderer;
@@ -33,27 +26,33 @@ private LineRenderer RightRailEndRenderer => rightRailEndRenderer;
 private LineRenderer JuncStartCover => juncStartCover;
 private LineRenderer JuncEndCover => juncEndCover;
 
+// consts
 private const float RAIL_GAP = 0.24f;
 private const float BED_WIDTH = 0.8f;
 private const float RAIL_WIDTH = 0.080f;
 private const float TIP_LENGTH = 1f;
 private const float MITRE_TOLERANCE = 0.001f;
 
+// Tip locations
 private Vector3 StartTipEnd;
 private Vector3 EndTipEnd;
 
+// Colours
 private Color TrackOccupiedCol = new Color(0.129f, 0.129f, 0.129f, 1.000f);
 private Color PathSetCol = new Color(1f, 1f, 1f);
 private Color PointSetCol = new Color(0.000f, 1.000f, 0.451f, 1.000f);
 private Color PointUnsetCol = new Color(0.533f, 0.055f, 0.055f, 1.000f);
 private Color BedCol = new Color(0.3f, 0.3f, 0.3f);
 private Color TrackVoidCol =new Color (0.4f, 0.4f, 0.4f);
-
-private bool isStartBevel;
-private bool isEndBevel;
-private NodeClass.NodeType StartNodeType;
-private NodeClass.NodeType EndNodeType;
+private Color TrackUseCol;
+    
+    // LifeCycle
     void Start()
+    {
+    UpdateTrackVisuals();    
+    }
+    // Public Functions
+    public void UpdateTrackVisuals()
     {
         BedRenderer.widthMultiplier = BED_WIDTH;
         LeftRailRenderer.widthMultiplier = RAIL_WIDTH;
@@ -65,10 +64,8 @@ private NodeClass.NodeType EndNodeType;
         
 
         BedRenderer.startColor = BedRenderer.endColor = BedCol;
-        LeftRailStartRenderer.startColor = LeftRailStartRenderer.endColor = Color.red;
-        RightRailStartRenderer.startColor = RightRailStartRenderer.endColor = Color.red;
-        LeftRailEndRenderer.startColor = LeftRailEndRenderer.endColor = Color.red;
-        RightRailEndRenderer.startColor = RightRailEndRenderer.endColor = Color.red;
+        var renderers = new List<LineRenderer> {LeftRailStartRenderer, RightRailStartRenderer, LeftRailEndRenderer, RightRailEndRenderer};
+        SetRendererColor(PointUnsetCol, renderers);
 
 
         StartNodeType = ParentTrack.StartNode.Type;
@@ -76,18 +73,14 @@ private NodeClass.NodeType EndNodeType;
 
         StartTipEnd = ParentTrack.GetPosAtDistance(TIP_LENGTH, out _);
         EndTipEnd = ParentTrack.GetPosAtDistance(ParentTrack.SectionLength - TIP_LENGTH, out _);
-    
-    UpdateTrackVisuals();    
-    }
-    public void UpdateTrackVisuals()
-    {
+
         SetBedRendererPoints();
         SetRailRendererPoints();
 
         HandleTipAngle(false);
         HandleTipAngle(true);
         
-        List<LineRenderer> renderers = new();
+        renderers = new();
         if (ParentTrack.StartNode.Type == NodeClass.NodeType.POINT_IN)
             SetJunctionCover(ParentTrack.StartNode, true);
         else
@@ -101,8 +94,17 @@ private NodeClass.NodeType EndNodeType;
         if (renderers.Count < 0)
             SetRendererColor(Color.clear, renderers);
 
-    }
+        CullBloat();
 
+        UpdateColours();
+    }
+    public void UpdateColours()
+    {
+        SetTrackCol();
+        SetNodeCol(ParentTrack.StartNode);
+        SetNodeCol(ParentTrack.EndNode);
+    }    
+    //Line Handlers
     void SetBedRendererPoints()
     {   
         BedRenderer.positionCount = ParentTrack.VectorPoints.Count;
@@ -114,7 +116,6 @@ private NodeClass.NodeType EndNodeType;
 
         BedRenderer.SetPositions(BedPoints);
     }
-
     void SetRailRendererPoints()
     {   
         LeftRailRenderer.positionCount = ParentTrack.VectorPoints.Count;
@@ -165,21 +166,6 @@ private NodeClass.NodeType EndNodeType;
 
 
     }
-
-    void SetPointsCol()
-    {
-        
-    }
-    void SetTrackCol()
-    {
-        /// if track is occupied
-        ///     track colour = TrackOccupiedCol
-        /// else if track has path set
-        ///     track colour = PathSetCol
-        /// else
-        ///     track colour = PathVoidCol
-    }
-
     void NormaliseTips(bool isEndNode, Vector3 TipEnd, out Vector3 leftTipPos, out Vector3 rightTipPos)
     {
         Vector3 tangent;
@@ -208,7 +194,6 @@ private NodeClass.NodeType EndNodeType;
         leftEndPos = ParentTrack.VectorPoints[VectorPointIndex].transform.position + normal * (RAIL_GAP / 2f);
         rightEndPos = ParentTrack.VectorPoints[VectorPointIndex].transform.position - normal * (RAIL_GAP / 2f); 
     }
-
     void HandleTipAngle(bool isEndNode)
     {
         Vector3 tangentParent;
@@ -274,7 +259,157 @@ private NodeClass.NodeType EndNodeType;
             SetBevel(node, normalParent, normalOther);
         } 
     }
-    // Bevel/tip utilities
+   
+   // Cosmetic Utilities
+    void SetNodeCol(NodeClass node)
+    {
+        if (node.Type != NodeClass.NodeType.POINT_IN && node.Type != NodeClass.NodeType.POINT_IN)
+        {
+            SetTipColour(TrackUseCol, node);
+            return;
+        }
+
+    if((node == ParentTrack.StartNode && ParentTrack.relToStartNode == NodeClass.TrackRelationshipToNode.TRACK_OUT) || (node == ParentTrack.EndNode && ParentTrack.relToEndNode == NodeClass.TrackRelationshipToNode.TRACK_IN))
+        {
+            switch (node.NodeState)
+            {
+                case NodeClass.PointState.NORMAL_LOCKED:
+                    SetTipColour(PointSetCol, node);
+                    break;
+                case NodeClass.PointState.NORMAL_UNLOCKED:
+                    SetTipColour(TrackUseCol, node);
+                    break;
+                case NodeClass.PointState.REVERSE_LOCKED:
+                    SetTipColour(PointUnsetCol, node);
+                    break;
+                case NodeClass.PointState.REVERSE_UNLOCKED:
+                    SetTipColour(TrackVoidCol, node);
+                    break;
+            }
+        }
+    else if ((node == ParentTrack.StartNode && ParentTrack.relToStartNode == NodeClass.TrackRelationshipToNode.TRACK_DIVERGE) || (node == ParentTrack.EndNode && ParentTrack.relToEndNode == NodeClass.TrackRelationshipToNode.TRACK_MERGE))
+    {
+        switch (node.NodeState)
+        {
+            case NodeClass.PointState.NORMAL_LOCKED:
+                SetTipColour(PointUnsetCol, node);
+                break;
+            case NodeClass.PointState.NORMAL_UNLOCKED:
+                SetTipColour(TrackVoidCol, node);
+                break;
+            case NodeClass.PointState.REVERSE_LOCKED:
+                SetTipColour(PointSetCol, node);
+                break;
+            case NodeClass.PointState.REVERSE_UNLOCKED:
+                SetTipColour(TrackUseCol, node);
+                break;
+        }
+    }
+               
+    }
+    void SetTrackCol()
+    {
+        var renderers = new List<LineRenderer> {LeftRailRenderer, rightRailRenderer};
+        
+        var occupants = ParentTrack.GetOccupants();
+        if (occupants != null && occupants.Count > 0)
+            TrackUseCol = TrackOccupiedCol;
+        else if (ParentTrack.hasRouteSet)
+            TrackUseCol = PathSetCol;
+        else
+            TrackUseCol = TrackVoidCol;
+        
+        SetRendererColor(TrackUseCol, renderers);
+    }
+    bool SetRendererColor(Color color, List<LineRenderer> renderers)
+    {
+        if (renderers == null || renderers.Count == 0)
+            return false;
+        else foreach(LineRenderer renderer in renderers)
+        {
+            renderer.startColor = color;
+            renderer.endColor = color;
+        }
+        return true;
+    }
+    bool SetJunctionCover(NodeClass node, bool isVisible)
+    {
+        if (node == null || ParentTrack == null || ParentTrack.StartNode == null || ParentTrack.EndNode == null)
+            return false;
+        List<LineRenderer> renderers = new();
+        if (node == ParentTrack.StartNode && node.Type == NodeClass.NodeType.POINT_IN)
+        {
+            JuncStartCover.widthMultiplier = RAIL_GAP + RAIL_WIDTH;
+            JuncStartCover.positionCount = 2;
+            JuncStartCover.SetPositions(new[] {(Vector3)node.NodePosition, ParentTrack.GetPosAtDistance(0.5f, out _)});    
+            renderers.Add(JuncStartCover);
+            if (isVisible)
+                SetRendererColor(BedCol, renderers);
+            else
+                SetRendererColor(Color.clear, renderers);
+            return true;
+        }
+        else if (node == ParentTrack.EndNode && node.Type == NodeClass.NodeType.POINT_OUT)
+        {
+            JuncEndCover.widthMultiplier = RAIL_GAP + RAIL_WIDTH;
+            JuncEndCover.positionCount = 2;
+            JuncEndCover.SetPositions(new[] {(Vector3)node.NodePosition, ParentTrack.GetPosAtDistance(ParentTrack.SectionLength - 0.5f, out _)});    
+            renderers.Add(JuncEndCover);
+            if (isVisible)
+                SetRendererColor(BedCol, renderers);
+            else
+                SetRendererColor(Color.clear, renderers);
+            return true;
+        }
+        else return false;
+    }
+    bool SetTipColour(Color color, NodeClass atNode)
+    {
+        if (atNode == null)
+            return false;
+        
+        List<LineRenderer> renderers = new();
+
+        if (atNode == ParentTrack.StartNode)
+        {
+            renderers = new() {leftRailStartRenderer, rightRailStartRenderer};
+            
+            if (isStartBevel)
+            {
+                GetBevelRenderers(atNode, out LineRenderer left, out LineRenderer right);
+
+                if (left != null && right != null)
+                {
+                    renderers.Add(left);
+                    renderers.Add(right);
+                }
+            }
+        }
+        else if (atNode == ParentTrack.EndNode)
+        {
+            renderers = new() {leftRailEndRenderer, rightRailEndRenderer};
+
+            if (isEndBevel)
+            {
+                GetBevelRenderers(atNode, out LineRenderer left, out LineRenderer right);
+
+                if (left != null && right != null)
+                {
+                    renderers.Add(left);
+                    renderers.Add(right);
+                }
+            }
+        }
+
+        bool temp = SetRendererColor(color, renderers);
+        if (temp == true)
+            return true;
+        else return false;
+    }
+
+    //Bevel utilities
+    private bool isStartBevel;
+    private bool isEndBevel;   
     bool SetBevel(NodeClass node, Vector3 normalParent, Vector3 normalOther)
     {
         Vector3 nodePos = node.NodePosition;
@@ -339,89 +474,17 @@ private NodeClass.NodeType EndNodeType;
             return false;
         else return true;
     }
-    bool SetTipColour(Color color, NodeClass atNode)
+
+    // Other
+    void CullBloat()
     {
-        if (atNode == null)
-            return false;
-        
-        List<LineRenderer> renderers = new();
-
-        if (atNode == ParentTrack.StartNode)
+        if (ParentTrack.StartNode.Type != NodeClass.NodeType.POINT_IN)
         {
-            renderers = new() {leftRailStartRenderer, rightRailStartRenderer};
-            
-            if (isStartBevel)
-            {
-                GetBevelRenderers(atNode, out LineRenderer left, out LineRenderer right);
-
-                if (left != null && right != null)
-                {
-                    renderers.Add(left);
-                    renderers.Add(right);
-                }
-            }
+            Destroy(JuncStartCover.gameObject);
         }
-        else if (atNode == ParentTrack.EndNode)
+        if (ParentTrack.EndNode.Type != NodeClass.NodeType.POINT_OUT)
         {
-            renderers = new() {leftRailEndRenderer, rightRailEndRenderer};
-
-            if (isEndBevel)
-            {
-                GetBevelRenderers(atNode, out LineRenderer left, out LineRenderer right);
-
-                if (left != null && right != null)
-                {
-                    renderers.Add(left);
-                    renderers.Add(right);
-                }
-            }
+            Destroy(JuncEndCover.gameObject);
         }
-
-        bool temp = SetRendererColor(color, renderers);
-        if (temp == true)
-            return true;
-        else return false;
-    }
-    bool SetRendererColor(Color color, List<LineRenderer> renderers)
-    {
-        if (renderers == null || renderers.Count == 0)
-            return false;
-        else foreach(LineRenderer renderer in renderers)
-        {
-            renderer.startColor = color;
-            renderer.endColor = color;
-        }
-        return true;
-    }
-    bool SetJunctionCover(NodeClass node, bool isVisible)
-    {
-        if (node == null || ParentTrack == null || ParentTrack.StartNode == null || ParentTrack.EndNode == null)
-            return false;
-        List<LineRenderer> renderers = new();
-        if (node == ParentTrack.StartNode && node.Type == NodeClass.NodeType.POINT_IN)
-        {
-            JuncStartCover.widthMultiplier = RAIL_GAP + RAIL_WIDTH;
-            JuncStartCover.positionCount = 2;
-            JuncStartCover.SetPositions(new[] {(Vector3)node.NodePosition, ParentTrack.GetPosAtDistance(0.5f, out _)});    
-            renderers.Add(JuncStartCover);
-            if (isVisible)
-                SetRendererColor(BedCol, renderers);
-            else
-                SetRendererColor(Color.clear, renderers);
-            return true;
-        }
-        else if (node == ParentTrack.EndNode && node.Type == NodeClass.NodeType.POINT_OUT)
-        {
-            JuncEndCover.widthMultiplier = RAIL_GAP + RAIL_WIDTH;
-            JuncEndCover.positionCount = 2;
-            JuncEndCover.SetPositions(new[] {(Vector3)node.NodePosition, ParentTrack.GetPosAtDistance(ParentTrack.SectionLength - 0.5f, out _)});    
-            renderers.Add(JuncEndCover);
-            if (isVisible)
-                SetRendererColor(BedCol, renderers);
-            else
-                SetRendererColor(Color.clear, renderers);
-            return true;
-        }
-        else return false;
     }
 }

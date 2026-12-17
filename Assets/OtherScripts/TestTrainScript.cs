@@ -79,8 +79,15 @@ private void Update()
     
     MoveTrain();
     }
-
-private void Start()
+    void OnEnable()
+    {
+        TrackClass.WhoOnTrack += OnTrackAskforOccupants;
+    }
+    void OnDisable()
+    {
+        TrackClass.WhoOnTrack -= OnTrackAskforOccupants;       
+    }
+    private void Start()
     {
         StartCoroutine(DemoSequence());
     }
@@ -270,7 +277,13 @@ private void SpeedSet()
 
         speed = Mathf.Clamp(speed, 0.5f, 3f);
     }
-
+private void OnTrackAskforOccupants(TrackClass track)
+    {
+        if (track != OccupiedTrack)
+            return;
+        else
+            track.VehicleList.Add(this.gameObject);
+    }
 IEnumerator DemoSequence()
     {
         expectedPoint = NodeClass.PointState.NORMAL_LOCKED;

@@ -2058,6 +2058,22 @@ PrefabInstance:
       propertyPath: m_Parameters.colorGradient.key1.r
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 3203858874985967726, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Positions.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3203858874985967726, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Positions.Array.data[0].x
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 3203858874985967726, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Positions.Array.data[1].x
+      value: 19.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3203858874985967726, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.widthMultiplier
+      value: 0.32
+      objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.data[0].x
       value: 20
