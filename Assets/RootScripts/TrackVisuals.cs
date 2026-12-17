@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Encodings.Web;
+using Unity.GraphToolkit.Editor;
 using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -18,6 +19,8 @@ public class TrackVisuals : MonoBehaviour
 [SerializeField] private LineRenderer rightRailStartRenderer;
 [SerializeField] private LineRenderer leftRailEndRenderer;
 [SerializeField] private LineRenderer rightRailEndRenderer;
+[SerializeField] private LineRenderer juncStartCover;
+[SerializeField] private LineRenderer juncEndCover;
 
 private TrackClass ParentTrack => parentTrack;
 private LineRenderer BedRenderer => bedRenderer;
@@ -27,6 +30,8 @@ private LineRenderer LeftRailStartRenderer => leftRailStartRenderer;
 private LineRenderer RightRailStartRenderer => rightRailStartRenderer;
 private LineRenderer LeftRailEndRenderer => leftRailEndRenderer;
 private LineRenderer RightRailEndRenderer => rightRailEndRenderer;
+private LineRenderer JuncStartCover => juncStartCover;
+private LineRenderer JuncEndCover => juncEndCover;
 
 private const float RAIL_GAP = 0.24f;
 private const float BED_WIDTH = 0.8f;
@@ -80,7 +85,22 @@ private NodeClass.NodeType EndNodeType;
         SetRailRendererPoints();
 
         HandleTipAngle(false);
-        HandleTipAngle(true);        
+        HandleTipAngle(true);
+        
+        List<LineRenderer> renderers = new();
+        if (ParentTrack.StartNode.Type == NodeClass.NodeType.POINT_IN)
+            SetJunctionCover(ParentTrack.StartNode, true);
+        else
+            renderers.Add(JuncStartCover);
+        
+        if (ParentTrack.EndNode.Type == NodeClass.NodeType.POINT_OUT)
+            SetJunctionCover(ParentTrack.EndNode, true);
+        else
+            renderers.Add(JuncEndCover);
+        
+        if (renderers.Count < 0)
+            SetRendererColor(Color.clear, renderers);
+
     }
 
     void SetBedRendererPoints()
@@ -373,5 +393,35 @@ private NodeClass.NodeType EndNodeType;
         }
         return true;
     }
-
+    bool SetJunctionCover(NodeClass node, bool isVisible)
+    {
+        if (node == null || ParentTrack == null || ParentTrack.StartNode == null || ParentTrack.EndNode == null)
+            return false;
+        List<LineRenderer> renderers = new();
+        if (node == ParentTrack.StartNode && node.Type == NodeClass.NodeType.POINT_IN)
+        {
+            JuncStartCover.widthMultiplier = RAIL_GAP + RAIL_WIDTH;
+            JuncStartCover.positionCount = 2;
+            JuncStartCover.SetPositions(new[] {(Vector3)node.NodePosition, ParentTrack.GetPosAtDistance(0.5f, out _)});    
+            renderers.Add(JuncStartCover);
+            if (isVisible)
+                SetRendererColor(BedCol, renderers);
+            else
+                SetRendererColor(Color.clear, renderers);
+            return true;
+        }
+        else if (node == ParentTrack.EndNode && node.Type == NodeClass.NodeType.POINT_OUT)
+        {
+            JuncEndCover.widthMultiplier = RAIL_GAP + RAIL_WIDTH;
+            JuncEndCover.positionCount = 2;
+            JuncEndCover.SetPositions(new[] {(Vector3)node.NodePosition, ParentTrack.GetPosAtDistance(ParentTrack.SectionLength - 0.5f, out _)});    
+            renderers.Add(JuncEndCover);
+            if (isVisible)
+                SetRendererColor(BedCol, renderers);
+            else
+                SetRendererColor(Color.clear, renderers);
+            return true;
+        }
+        else return false;
+    }
 }
