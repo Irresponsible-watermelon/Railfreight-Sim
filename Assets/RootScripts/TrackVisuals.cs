@@ -7,7 +7,9 @@ using UnityEngine;
 [ExecuteAlways]
 public class TrackVisuals : MonoBehaviour
 {
-
+/// <summary>
+/// Rendering mostly sorted, add a little square that covers up any overspill at the end of main track ins and start of main track outs
+/// </summary>
 [SerializeField] private TrackClass parentTrack;
 [SerializeField] private LineRenderer bedRenderer;
 [SerializeField] private LineRenderer leftRailRenderer;
@@ -28,7 +30,7 @@ private LineRenderer RightRailEndRenderer => rightRailEndRenderer;
 
 private const float RAIL_GAP = 0.24f;
 private const float BED_WIDTH = 0.8f;
-private const float RAIL_WIDTH = 0.060f;
+private const float RAIL_WIDTH = 0.080f;
 private const float TIP_LENGTH = 1f;
 private const float MITRE_TOLERANCE = 0.001f;
 
