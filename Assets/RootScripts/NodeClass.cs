@@ -1,9 +1,8 @@
 using UnityEngine;
 using System.Collections.Generic;
-using System;
-using Unity.VisualScripting;
 public class NodeClass : MonoBehaviour
 {
+    // Node property enums
     public enum NodeType
     {
         BUFFER,
@@ -33,23 +32,44 @@ public class NodeClass : MonoBehaviour
         NORMAL_UNLOCKED,
         REVERSE_UNLOCKED
     }
+
+// Serialized fields
 [SerializeField] private List<TrackClass> connectedTracks = new();
 [SerializeField] private NodeType type;
 [SerializeField] private NodusOperandi nodusOperandi;
 [SerializeField] private PointState _pointState;
 
+// Private fields
+private TrackClass _inMain;
+private TrackClass _inMerge;
+private TrackClass _outMain;
+private TrackClass _outDiverge;
+
+// Public statics
 public NodusOperandi NodeMOO => nodusOperandi;
 public PointState NodeState => _pointState; 
 public IReadOnlyList<TrackClass> ConnectedTracks => connectedTracks;
 public NodeType Type => type;
+
+public TrackClass InMain => _inMain;
+public TrackClass InMerge => _inMerge;
+public TrackClass OutMain => _outMain;
+public TrackClass OutDiverge => _outDiverge;
+
+//handy things
 public Transform NodeTransform => this.transform;
 public Vector2 NodePosition => this.transform.position;
-public TrackClass InMain;
-public TrackClass InMerge;
-public TrackClass OutMain;
-public TrackClass OutDiverge;
 
+// LifeCycle Functions
+void Awake()
+    {
+        if (!IsTrackSectionsUnique())
+        {
+            Debug.Log($"{this.name}'s track sections are improperly set.");
+        }
+    }
 
+// Public Utilites
 public void ConnectSection(TrackClass trackSection, TrackRelationshipToNode relationship)
     {
         if (trackSection != null && !connectedTracks.Contains(trackSection))
@@ -58,16 +78,16 @@ public void ConnectSection(TrackClass trackSection, TrackRelationshipToNode rela
         switch (relationship)
         {
             case TrackRelationshipToNode.TRACK_IN:
-                InMain = trackSection;
+                _inMain = trackSection;
                 break;
             case TrackRelationshipToNode.TRACK_MERGE:
-                InMerge = trackSection;
+                _inMerge = trackSection;
                 break;
             case TrackRelationshipToNode.TRACK_OUT:
-                OutMain = trackSection;
+                _outMain = trackSection;
                 break;
             case TrackRelationshipToNode.TRACK_DIVERGE:
-                OutDiverge = trackSection;
+                _outDiverge = trackSection;
                 break;
         }
     }
@@ -78,21 +98,20 @@ public void DisConnectSection(TrackClass trackSection, TrackRelationshipToNode r
         switch (relationship)
         {
             case TrackRelationshipToNode.TRACK_IN:
-                InMain = null;
+                _inMain = null;
                 break;
             case TrackRelationshipToNode.TRACK_MERGE:
-                InMerge = null;
+                _inMerge = null;
                 break;
             case TrackRelationshipToNode.TRACK_OUT:
-                OutMain = null;
+                _outMain = null;
                 break;
             case TrackRelationshipToNode.TRACK_DIVERGE:
-                OutDiverge = null;
+                _outDiverge = null;
                 break;
         }
 
     }
-
 public void SetType(NodeType kind)
     {
         if (connectedTracks.Count == 1 && kind == NodeType.BUFFER)
@@ -108,7 +127,6 @@ public void SetType(NodeType kind)
         else if (connectedTracks.Count == 4 && kind == NodeType.FLAT_CROSS)
             this.type = kind;
     }
-
 public bool SetPointState(PointState newState)
     {
         if (nodusOperandi == NodusOperandi.NODE_SET_POINT || Type == NodeType.FLAT_CROSS)
@@ -118,7 +136,6 @@ public bool SetPointState(PointState newState)
 
         return true;
     }
-
 public List<TrackClass> GetNextSections(TrackClass caller)
 {
     Debug.Log($"Caller: {caller.name}");

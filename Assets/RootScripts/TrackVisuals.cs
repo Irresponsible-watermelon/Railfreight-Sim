@@ -46,13 +46,14 @@ private Color BedCol = new Color(0.3f, 0.3f, 0.3f);
 private Color TrackVoidCol =new Color (0.4f, 0.4f, 0.4f);
 private Color TrackUseCol;
     
-    // LifeCycle
-    void Start()
+// LifeCycle
+void Start()
     {
-    UpdateTrackVisuals();    
+        UpdateTrackVisuals();    
     }
-    // Public Functions
-    public void UpdateTrackVisuals()
+
+// Public Functions
+public void UpdateTrackVisuals()
     {
         BedRenderer.widthMultiplier = BED_WIDTH;
         LeftRailRenderer.widthMultiplier = RAIL_WIDTH;
@@ -66,10 +67,6 @@ private Color TrackUseCol;
         BedRenderer.startColor = BedRenderer.endColor = BedCol;
         var renderers = new List<LineRenderer> {LeftRailStartRenderer, RightRailStartRenderer, LeftRailEndRenderer, RightRailEndRenderer};
         SetRendererColor(PointUnsetCol, renderers);
-
-
-        StartNodeType = ParentTrack.StartNode.Type;
-        EndNodeType = ParentTrack.EndNode.Type;
 
         StartTipEnd = ParentTrack.GetPosAtDistance(TIP_LENGTH, out _);
         EndTipEnd = ParentTrack.GetPosAtDistance(ParentTrack.SectionLength - TIP_LENGTH, out _);
@@ -98,14 +95,15 @@ private Color TrackUseCol;
 
         UpdateColours();
     }
-    public void UpdateColours()
+public void UpdateColours()
     {
         SetTrackCol();
         SetNodeCol(ParentTrack.StartNode);
         SetNodeCol(ParentTrack.EndNode);
     }    
-    //Line Handlers
-    void SetBedRendererPoints()
+
+//Line Handlers
+void SetBedRendererPoints()
     {   
         BedRenderer.positionCount = ParentTrack.VectorPoints.Count;
         var BedPoints = new Vector3[ParentTrack.VectorPoints.Count];  
@@ -116,7 +114,7 @@ private Color TrackUseCol;
 
         BedRenderer.SetPositions(BedPoints);
     }
-    void SetRailRendererPoints()
+void SetRailRendererPoints()
     {   
         LeftRailRenderer.positionCount = ParentTrack.VectorPoints.Count;
         var LeftRailPoints = new Vector3[ParentTrack.VectorPoints.Count];
@@ -163,10 +161,8 @@ private Color TrackUseCol;
 
         LeftRailEndRenderer.SetPositions(LeftRailEndPoints);
         RightRailEndRenderer.SetPositions(RightRailEndPoints);
-
-
     }
-    void NormaliseTips(bool isEndNode, Vector3 TipEnd, out Vector3 leftTipPos, out Vector3 rightTipPos)
+void NormaliseTips(bool isEndNode, Vector3 TipEnd, out Vector3 leftTipPos, out Vector3 rightTipPos)
     {
         Vector3 tangent;
         if (isEndNode)
@@ -176,11 +172,10 @@ private Color TrackUseCol;
         
         Vector3 normal = new(-tangent.y, tangent.x, 0f);
 
-    leftTipPos = TipEnd + normal * (RAIL_GAP / 2f);
-    rightTipPos = TipEnd - normal * (RAIL_GAP / 2f);    
-
+        leftTipPos = TipEnd + normal * (RAIL_GAP / 2f);
+        rightTipPos = TipEnd - normal * (RAIL_GAP / 2f);    
     }
-    void NormaliseRails(int VectorPointIndex, out Vector3 leftEndPos, out Vector3 rightEndPos)
+void NormaliseRails(int VectorPointIndex, out Vector3 leftEndPos, out Vector3 rightEndPos)
     {
         float distance = 0f;
         for (int i = 0; i < VectorPointIndex; i++)
@@ -194,7 +189,7 @@ private Color TrackUseCol;
         leftEndPos = ParentTrack.VectorPoints[VectorPointIndex].transform.position + normal * (RAIL_GAP / 2f);
         rightEndPos = ParentTrack.VectorPoints[VectorPointIndex].transform.position - normal * (RAIL_GAP / 2f); 
     }
-    void HandleTipAngle(bool isEndNode)
+void HandleTipAngle(bool isEndNode)
     {
         Vector3 tangentParent;
         Vector3 tangentOther;
@@ -259,9 +254,9 @@ private Color TrackUseCol;
             SetBevel(node, normalParent, normalOther);
         } 
     }
-   
-   // Cosmetic Utilities
-    void SetNodeCol(NodeClass node)
+
+// Cosmetic Utilities
+void SetNodeCol(NodeClass node)
     {
         if (node.Type != NodeClass.NodeType.POINT_IN && node.Type != NodeClass.NodeType.POINT_IN)
         {
@@ -269,7 +264,7 @@ private Color TrackUseCol;
             return;
         }
 
-    if((node == ParentTrack.StartNode && ParentTrack.relToStartNode == NodeClass.TrackRelationshipToNode.TRACK_OUT) || (node == ParentTrack.EndNode && ParentTrack.relToEndNode == NodeClass.TrackRelationshipToNode.TRACK_IN))
+        if((node == ParentTrack.StartNode && ParentTrack.relToStartNode == NodeClass.TrackRelationshipToNode.TRACK_OUT) || (node == ParentTrack.EndNode && ParentTrack.relToEndNode == NodeClass.TrackRelationshipToNode.TRACK_IN))
         {
             switch (node.NodeState)
             {
@@ -287,27 +282,26 @@ private Color TrackUseCol;
                     break;
             }
         }
-    else if ((node == ParentTrack.StartNode && ParentTrack.relToStartNode == NodeClass.TrackRelationshipToNode.TRACK_DIVERGE) || (node == ParentTrack.EndNode && ParentTrack.relToEndNode == NodeClass.TrackRelationshipToNode.TRACK_MERGE))
-    {
-        switch (node.NodeState)
+        else if ((node == ParentTrack.StartNode && ParentTrack.relToStartNode == NodeClass.TrackRelationshipToNode.TRACK_DIVERGE) || (node == ParentTrack.EndNode && ParentTrack.relToEndNode == NodeClass.TrackRelationshipToNode.TRACK_MERGE))
         {
-            case NodeClass.PointState.NORMAL_LOCKED:
-                SetTipColour(PointUnsetCol, node);
-                break;
-            case NodeClass.PointState.NORMAL_UNLOCKED:
-                SetTipColour(TrackVoidCol, node);
-                break;
-            case NodeClass.PointState.REVERSE_LOCKED:
-                SetTipColour(PointSetCol, node);
-                break;
-            case NodeClass.PointState.REVERSE_UNLOCKED:
-                SetTipColour(TrackUseCol, node);
-                break;
-        }
+            switch (node.NodeState)
+            {
+                case NodeClass.PointState.NORMAL_LOCKED:
+                    SetTipColour(PointUnsetCol, node);
+                    break;
+                case NodeClass.PointState.NORMAL_UNLOCKED:
+                    SetTipColour(TrackVoidCol, node);
+                    break;
+                case NodeClass.PointState.REVERSE_LOCKED:
+                    SetTipColour(PointSetCol, node);
+                    break;
+                case NodeClass.PointState.REVERSE_UNLOCKED:
+                    SetTipColour(TrackUseCol, node);
+                    break;
+            }
+        }     
     }
-               
-    }
-    void SetTrackCol()
+void SetTrackCol()
     {
         var renderers = new List<LineRenderer> {LeftRailRenderer, rightRailRenderer};
         
@@ -321,7 +315,7 @@ private Color TrackUseCol;
         
         SetRendererColor(TrackUseCol, renderers);
     }
-    bool SetRendererColor(Color color, List<LineRenderer> renderers)
+bool SetRendererColor(Color color, List<LineRenderer> renderers)
     {
         if (renderers == null || renderers.Count == 0)
             return false;
@@ -332,7 +326,7 @@ private Color TrackUseCol;
         }
         return true;
     }
-    bool SetJunctionCover(NodeClass node, bool isVisible)
+bool SetJunctionCover(NodeClass node, bool isVisible)
     {
         if (node == null || ParentTrack == null || ParentTrack.StartNode == null || ParentTrack.EndNode == null)
             return false;
@@ -363,7 +357,7 @@ private Color TrackUseCol;
         }
         else return false;
     }
-    bool SetTipColour(Color color, NodeClass atNode)
+bool SetTipColour(Color color, NodeClass atNode)
     {
         if (atNode == null)
             return false;
@@ -407,10 +401,10 @@ private Color TrackUseCol;
         else return false;
     }
 
-    //Bevel utilities
-    private bool isStartBevel;
-    private bool isEndBevel;   
-    bool SetBevel(NodeClass node, Vector3 normalParent, Vector3 normalOther)
+//Bevel utilities
+private bool isStartBevel;
+private bool isEndBevel;   
+bool SetBevel(NodeClass node, Vector3 normalParent, Vector3 normalOther)
     {
         Vector3 nodePos = node.NodePosition;
         float halfGap = RAIL_GAP / 2f;
@@ -440,7 +434,7 @@ private Color TrackUseCol;
         
         return true;
     }
-    bool GetBevelRenderers(NodeClass node, out LineRenderer leftRenderer, out LineRenderer rightRenderer)
+bool GetBevelRenderers(NodeClass node, out LineRenderer leftRenderer, out LineRenderer rightRenderer)
     {
         if (node == null)
         {
@@ -475,8 +469,8 @@ private Color TrackUseCol;
         else return true;
     }
 
-    // Other
-    void CullBloat()
+// Other
+void CullBloat()
     {
         if (ParentTrack.StartNode.Type != NodeClass.NodeType.POINT_IN)
         {
