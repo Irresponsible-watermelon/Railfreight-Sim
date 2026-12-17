@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
 using System;
+using Unity.VisualScripting;
 
 [ExecuteAlways]
 public abstract class TrackClass : MonoBehaviour
@@ -39,13 +40,14 @@ public NodeClass.TrackRelationshipToNode relToEndNode;
 [SerializeField] private SortMode sortBy = SortMode.BY_HEIARCHY;
 [SerializeField] private bool hasPathPoints;
 [SerializeField] private GameObject pathPointContainer;
-
+[SerializeField] private TrackVisuals visualScript;
 
 // Public statics
 public bool HasPathPoints => hasPathPoints;
 public TrackDirection Direction => direction; 
 public float SectionLength => sectionLength;
 public List<float> SegmentLengths => segmentLengths;
+public TrackVisuals VisualScript => visualScript;
 
 // Public variables
 public bool hasRouteSet;
@@ -210,6 +212,7 @@ public virtual NodeClass GetLastNode(NodeClass nextNode)
     }
 public virtual List<GameObject> GetOccupants()
     {
+        VehicleList = new();
         WhoOnTrack?.Invoke(this);
         if (VehicleList.Count > 0 && VehicleList != null)
             return VehicleList;

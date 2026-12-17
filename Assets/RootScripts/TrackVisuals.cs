@@ -43,7 +43,7 @@ private Color PathSetCol = new Color(1f, 1f, 1f);
 private Color PointSetCol = new Color(0.000f, 1.000f, 0.451f, 1.000f);
 private Color PointUnsetCol = new Color(0.533f, 0.055f, 0.055f, 1.000f);
 private Color BedCol = new Color(0.3f, 0.3f, 0.3f);
-private Color TrackVoidCol =new Color (0.4f, 0.4f, 0.4f);
+private Color TrackVoidCol =new Color(0.4f, 0.4f, 0.4f);
 private Color TrackUseCol;
     
 // LifeCycle

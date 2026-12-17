@@ -21,7 +21,7 @@ public enum LocoOrientation
         NORMAL,
         REVERSE,
     }
-[SerializeField] TrackClass OccupiedTrack;
+
 // unity units per second
 [SerializeField] float speed = 2f;
 [SerializeField] float distanceFromStart;
@@ -30,11 +30,16 @@ public enum LocoOrientation
 [SerializeField] LocoOrientation locoOrientation;
 [SerializeField] private bool HasNewTarget = false;
 [SerializeField] private NodeClass.PointState expectedPoint;
+[SerializeField] private TrackClass occupiedTrack;
 
 private NodeClass _lastNode;
 private NodeClass _nextNode;
 public NodeClass LastNode => _lastNode;
 public NodeClass NextNode => _nextNode;
+
+public TrackClass OccupiedTrack => occupiedTrack;
+private TrackClass lastTrack;
+public TrackClass LastTrack => lastTrack;
 private float DistanceFromStart
     {
         get => distanceFromStart;
@@ -130,6 +135,7 @@ private void MoveTrain()
         DistanceFromStart = NewDistance;
         transform.position = OccupiedTrack.GetPosAtDistance(DistanceFromStart, out _);
         RotationSet();
+        OccupiedTrack.VisualScript.UpdateColours();
 
     }
 private void OnNewTargetSet()
@@ -156,18 +162,6 @@ private void RotationSet()
         float angle = Mathf.Atan2(rotationVect.y, rotationVect.x) * Mathf.Rad2Deg;
 
         transform.rotation = Quaternion.Euler(0f, 0f, angle);
-    }
-private void SetLastNode()
-    {
-        if (OccupiedTrack == null) return;
-
-        _lastNode = OccupiedTrack.GetLastNode(NextNode);
-    }
-private void SetNextNode()
-    {
-        if (OccupiedTrack == null) return;
-
-        _nextNode = OccupiedTrack.GetNextNode(LastNode);
     }
 private void OnNextNodeReached(float remainder)
     {
@@ -251,7 +245,10 @@ private void OnNextNodeReached(float remainder)
     }
 private void EnterNextSection(TrackClass nextTrack, NodeClass entryNode, float remainder)
     {
-        OccupiedTrack = nextTrack;
+        lastTrack = OccupiedTrack;
+        occupiedTrack = nextTrack;
+        lastTrack.VisualScript.UpdateColours();
+        occupiedTrack.VisualScript.UpdateColours();
 
         if (entryNode == nextTrack.StartNode)
         {
