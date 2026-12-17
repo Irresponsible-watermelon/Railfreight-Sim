@@ -6,48 +6,132 @@ using System;
 [ExecuteAlways]
 public abstract class TrackClass : MonoBehaviour
 {
+// enums
     public enum TrackDirection
-        {
-            LEFT,
-            RIGHT,
-            UP,
-            DOWN,
-            X_BI, // Left Dir bi-dir
-            Y_BI,
-        }
+    {
+        LEFT,
+        RIGHT,
+        UP,
+        DOWN,
+        X_BI, // Left Dir bi-dir
+        Y_BI,
+    }
     public enum SortMode
+    {
+        BY_HEIARCHY,
+        BY_DIRECTION,
+    }
+
+// Events
+public static event Action<TrackClass> WhoOnTrack;
+
+// Consts
+private const float DISTANCE_TOLERANCE = 0.0001f;
+private const float COLLISION_TOLERANCE = 0.001f;
+
+// Stuff that gets set in inspector
+public NodeClass StartNode;
+public NodeClass EndNode;
+public NodeClass.TrackRelationshipToNode relToStartNode;
+public NodeClass.TrackRelationshipToNode relToEndNode;
+
+[SerializeField] private TrackDirection direction;
+[SerializeField] private SortMode sortBy = SortMode.BY_HEIARCHY;
+[SerializeField] private bool hasPathPoints;
+[SerializeField] private GameObject pathPointContainer;
+
+
+// Public statics
+public bool HasPathPoints => hasPathPoints;
+public TrackDirection Direction => direction; 
+public float SectionLength => sectionLength;
+public List<float> SegmentLengths => segmentLengths;
+
+// Public variables
+public bool hasRouteSet;
+public List<GameObject> VehicleList;
+
+// Private Variables / internally set things
+private float sectionLength;
+private List<float> segmentLengths;
+
+// Vector points = path points + node points
+private List<Transform> PathPoints = new();
+public List<Transform> VectorPoints = new();
+public Transform PathPointContainer => pathPointContainer.transform;
+
+
+// Lifecycle functions
+protected virtual void OnEnable()
+{
+    SetPoints();
+    GetLengths();
+
+    if (StartNode != null)
+        StartNode.ConnectSection(this, relToStartNode);
+    
+    if (EndNode != null && EndNode != StartNode)
+        EndNode.ConnectSection(this, relToEndNode);
+}
+protected virtual void OnDisable()
+{
+    if (StartNode != null)
+        StartNode.DisConnectSection(this, relToStartNode);
+    if (EndNode != null)
+        EndNode.DisConnectSection(this, relToEndNode);
+}
+private void Start()
+{
+    // Mainly for debug
+    Debug.Log($"Section: {this.name}, Start Node: {StartNode.name}, End Node: {EndNode.name}, Path points: {PathPoints.Count}, Vector points: {VectorPoints.Count}");
+}
+
+// Vectors handling
+public virtual void SetPoints()
+    {
+        if (PathPointContainer == null) return; 
+        PathPoints = new();
+        VectorPoints = new();
+        for (int i = 0; i < PathPointContainer.childCount; i++)
         {
-            BY_HEIARCHY,
-            BY_DIRECTION,
+            PathPoints.Add(PathPointContainer.GetChild(i));
         }
-    
-    public static event Action<TrackClass> WhoOnTrack;
-    private const float DISTANCE_TOLERANCE = 0.0001f;
-    private const float COLLISION_TOLERANCE = 0.001f;
-    [SerializeField] public NodeClass StartNode;
-    [SerializeField] public NodeClass EndNode;
-    [SerializeField] private TrackDirection Direction;
-    [SerializeField] private SortMode sortBy = SortMode.BY_HEIARCHY;
-    [SerializeField] private bool hasPathPoints;
-    [SerializeField] private GameObject pathPointContainer;
-    [SerializeField] public NodeClass.TrackRelationshipToNode relToStartNode;
-    [SerializeField] public NodeClass.TrackRelationshipToNode relToEndNode; 
-    private float sectionLength;
-    public List<GameObject> VehicleList;
-    
-    public bool HasPathPoints => hasPathPoints;
-    public TrackDirection direction => Direction; 
-    public float SectionLength => sectionLength;
-    public List<float> SegmentLengths = new();
-    public bool hasRouteSet;
+        if (PathPoints.Count == 0)
+            hasPathPoints = false;
+        else hasPathPoints = true;
+        if (hasPathPoints && sortBy == SortMode.BY_DIRECTION)
+            SortPoints(PathPoints, this.Direction);
+        
+        if(StartNode != null)
+            VectorPoints.Add(StartNode.transform);
 
-    // Vector points = path points + node points
-    private List<Transform> PathPoints = new();
-    public List<Transform> VectorPoints = new();
-    public Transform PathPointContainer => pathPointContainer.transform;
+        VectorPoints.AddRange(PathPoints);
+        if(EndNode != null)
+            VectorPoints.Add(EndNode.transform);
+    }
+private void SortPoints(List<Transform> list,TrackDirection direction)
+    {
+        if (sortBy == SortMode.BY_HEIARCHY) return;
+        if (direction == TrackDirection.LEFT || direction == TrackDirection.X_BI)
+        {
+            list.Sort((a, b) => a.position.x.CompareTo(b.position.x));
+        }
+        else if (direction == TrackDirection.RIGHT)
+        {
+            list.Sort((a, b) => b.position.x.CompareTo(a.position.x));
+        }
+        else if (direction == TrackDirection.DOWN || direction == TrackDirection.Y_BI)
+        {
+            list.Sort((a, b) => a.position.y.CompareTo(b.position.y));
+        }
+        else if (direction == TrackDirection.UP)
+        {
+            list.Sort((a, b) => b.position.y.CompareTo(a.position.y));
+        }
+    }
 
-    //Utility methods
-    public virtual Vector3 GetPosAtDistance(float Distance, out float remainder)
+// Public Utilities
+public virtual Vector3 GetPosAtDistance(float Distance, out float remainder)
     {
         Vector3 output = this.transform.position;
         remainder = 0;
@@ -69,23 +153,22 @@ public abstract class TrackClass : MonoBehaviour
             Vector3 a = VectorPoints[i].position;
             Vector3 b = VectorPoints[i + 1].position;
 
-            if (SegmentLengths[i] <= Mathf.Epsilon)
+            if (segmentLengths[i] <= Mathf.Epsilon)
                 continue;
 
-            if (Distance <= SegmentLengths[i])
+            if (Distance <= segmentLengths[i])
             {
-                float t = Distance / SegmentLengths[i];
+                float t = Distance / segmentLengths[i];
                 output = Vector3.Lerp(a,b,t);
                 return output;
             }
             else
-                Distance -= SegmentLengths[i];
+                Distance -= segmentLengths[i];
         }
         return output;
 
     }
-
-    public Vector3 GetDirectionAtDistance(float distance)
+public virtual Vector3 GetDirectionAtDistance(float distance)
     {
         Vector3 output = Vector3.zero;
         if  (VectorPoints == null || VectorPoints.Count < 2)
@@ -98,21 +181,20 @@ public abstract class TrackClass : MonoBehaviour
             Vector3 a = VectorPoints[i].position;
             Vector3 b = VectorPoints[i + 1].position;
 
-            if (SegmentLengths[i] <= Mathf.Epsilon)
+            if (segmentLengths[i] <= Mathf.Epsilon)
                 continue;
             
-            if (distance <= SegmentLengths[i])
+            if (distance <= segmentLengths[i])
             {
                 output = (b - a).normalized;
                 return output;
             }
-            distance -= SegmentLengths[i];
+            distance -= segmentLengths[i];
         }
         output = (VectorPoints[^1].position - VectorPoints[^2].position).normalized;
         return output;
-
     }
-    public NodeClass GetNextNode(NodeClass prevNode)
+public virtual NodeClass GetNextNode(NodeClass prevNode)
     {
         if (prevNode == StartNode)
             return EndNode;
@@ -122,11 +204,20 @@ public abstract class TrackClass : MonoBehaviour
         
         return null;
     }
-    public NodeClass GetLastNode(NodeClass nextNode)
+public virtual NodeClass GetLastNode(NodeClass nextNode)
     {
         return GetNextNode(nextNode);
     }
-    private void GetLengths()
+public virtual List<GameObject> GetOccupants()
+    {
+        WhoOnTrack?.Invoke(this);
+        if (VehicleList.Count > 0 && VehicleList != null)
+            return VehicleList;
+        else return null;
+    }
+
+// Internal Utilities
+private void GetLengths()
     {
         List<float> output = new();
 
@@ -138,52 +229,12 @@ public abstract class TrackClass : MonoBehaviour
             float length = Vector3.Distance(a, b);
             output.Add(length);
         }
-        SegmentLengths = new List<float>(output);
-        sectionLength = SegmentLengths.Sum();
+        segmentLengths = new List<float>(output);
+        sectionLength = segmentLengths.Sum();
     }
-    public void SetPoints()
-    {
-        if (PathPointContainer == null) return; 
-        PathPoints = new();
-        VectorPoints = new();
-        for (int i = 0; i < PathPointContainer.childCount; i++)
-        {
-            PathPoints.Add(PathPointContainer.GetChild(i));
-        }
-        if (PathPoints.Count == 0)
-            hasPathPoints = false;
-        else hasPathPoints = true;
-        if (hasPathPoints && sortBy == SortMode.BY_DIRECTION)
-            SortPoints(PathPoints, this.Direction);
-        
-        if(StartNode != null)
-            VectorPoints.Add(StartNode.transform);
 
-        VectorPoints.AddRange(PathPoints);
-        if(EndNode != null)
-            VectorPoints.Add(EndNode.transform);
-        }
-    private void SortPoints(List<Transform> list,TrackDirection direction)
-    {
-        if (sortBy == SortMode.BY_HEIARCHY) return;
-        if (direction == TrackDirection.LEFT || direction == TrackDirection.X_BI)
-        {
-            list.Sort((a, b) => a.position.x.CompareTo(b.position.x));
-        }
-        else if (direction == TrackDirection.RIGHT)
-        {
-            list.Sort((a, b) => b.position.x.CompareTo(a.position.x));
-        }
-        else if (direction == TrackDirection.DOWN || direction == TrackDirection.Y_BI)
-        {
-            list.Sort((a, b) => a.position.y.CompareTo(b.position.y));
-        }
-        else if (direction == TrackDirection.UP)
-        {
-            list.Sort((a, b) => b.position.y.CompareTo(a.position.y));
-        }
-    }
-    private void OnDrawGizmos()
+// Debug functions
+private void OnDrawGizmos()
     {
         if (VectorPoints != null)
         {
@@ -237,36 +288,5 @@ public abstract class TrackClass : MonoBehaviour
             );
         }
     }
-    public List<GameObject> GetOccupants()
-    {
-        WhoOnTrack?.Invoke(this);
-        if (VehicleList.Count > 0 && VehicleList != null)
-            return VehicleList;
-        else return null;
-    }
-    // Lifecycle functions
-    protected virtual void OnEnable()
-    {
-        SetPoints();
-        GetLengths();
 
-        if (StartNode != null)
-            StartNode.ConnectSection(this, relToStartNode);
-        
-        if (EndNode != null && EndNode != StartNode)
-            EndNode.ConnectSection(this, relToEndNode);
-    }
-    protected virtual void OnDisable()
-    {
-        if (StartNode != null)
-            StartNode.DisConnectSection(this, relToStartNode);
-        if (EndNode != null)
-            EndNode.DisConnectSection(this, relToEndNode);
-    }
-
-    private void Start()
-    {
-        // Mainly for debug
-        Debug.Log($"Section: {this.name}, Start Node: {StartNode.name}, End Node: {EndNode.name}, Path points: {PathPoints.Count}, Vector points: {VectorPoints.Count}");
-    }
 }
