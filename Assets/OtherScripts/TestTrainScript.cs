@@ -210,7 +210,13 @@ private void OnNextNodeReached(float remainder)
         if (reachedNode.NodeMOO == NodeClass.NodusOperandi.TRAIN_SET_POINT)
             {   
                 checkAgainst = expectedPoint;
-                reachedNode.SetPointState(expectedPoint);
+                if (reachedNode.SetPointState(expectedPoint))
+            {
+                foreach (TrackClass track in reachedNode.ConnectedTracks)
+                {
+                    track.VisualScript.UpdateColours();
+                }
+            }
             }      
         else
             checkAgainst = reachedNode.NodeState;

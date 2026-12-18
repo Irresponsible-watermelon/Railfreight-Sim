@@ -256,50 +256,147 @@ void HandleTipAngle(bool isEndNode)
     }
 
 // Cosmetic Utilities
+// need to fix track into a node showing red when its set to reverse
 void SetNodeCol(NodeClass node)
     {
-        if (node.Type != NodeClass.NodeType.POINT_IN && node.Type != NodeClass.NodeType.POINT_IN)
-        {
-            SetTipColour(TrackUseCol, node);
-            return;
-        }
-
-        if((node == ParentTrack.StartNode && ParentTrack.relToStartNode == NodeClass.TrackRelationshipToNode.TRACK_OUT) || (node == ParentTrack.EndNode && ParentTrack.relToEndNode == NodeClass.TrackRelationshipToNode.TRACK_IN))
-        {
-            switch (node.NodeState)
+        if (node.Type != NodeClass.NodeType.POINT_IN && node.Type != NodeClass.NodeType.POINT_OUT)
             {
-                case NodeClass.PointState.NORMAL_LOCKED:
-                    SetTipColour(PointSetCol, node);
-                    break;
-                case NodeClass.PointState.NORMAL_UNLOCKED:
-                    SetTipColour(TrackUseCol, node);
-                    break;
-                case NodeClass.PointState.REVERSE_LOCKED:
-                    SetTipColour(PointUnsetCol, node);
-                    break;
-                case NodeClass.PointState.REVERSE_UNLOCKED:
-                    SetTipColour(TrackVoidCol, node);
-                    break;
+                SetTipColour(TrackUseCol, node);
+                return;
             }
-        }
-        else if ((node == ParentTrack.StartNode && ParentTrack.relToStartNode == NodeClass.TrackRelationshipToNode.TRACK_DIVERGE) || (node == ParentTrack.EndNode && ParentTrack.relToEndNode == NodeClass.TrackRelationshipToNode.TRACK_MERGE))
-        {
-            switch (node.NodeState)
+        // Make sure that the track not set to gets layered behind the one set to
+        if (node.Type == NodeClass.NodeType.POINT_IN)
+            { 
+                if(node == ParentTrack.StartNode && ParentTrack.relToStartNode == NodeClass.TrackRelationshipToNode.TRACK_OUT)
+                {
+                    switch (node.NodeState)
+                    {
+                        case NodeClass.PointState.NORMAL_LOCKED:
+                            SetTipColour(PointSetCol, node);
+                            break;
+                        case NodeClass.PointState.NORMAL_UNLOCKED:
+                            SetTipColour(TrackUseCol, node);
+                            break;
+                        case NodeClass.PointState.REVERSE_LOCKED:
+                            SetTipColour(PointSetCol, node);
+                            break;
+                        case NodeClass.PointState.REVERSE_UNLOCKED:
+                            SetTipColour(TrackUseCol, node);
+                            break;
+                    }
+                    SetTipOrderinLayer(true, true);
+                }
+                else if (node == ParentTrack.EndNode && ParentTrack.relToEndNode == NodeClass.TrackRelationshipToNode.TRACK_IN)
+                {
+                    switch (node.NodeState)
+                    {
+                        case NodeClass.PointState.NORMAL_LOCKED:
+                            SetTipColour(PointSetCol, node);
+                            SetTipOrderinLayer(false, true);
+                            break;
+                        case NodeClass.PointState.NORMAL_UNLOCKED:
+                            SetTipColour(TrackUseCol, node);
+                            SetTipOrderinLayer(false, true);
+                            break;
+                        case NodeClass.PointState.REVERSE_LOCKED:
+                            SetTipColour(PointUnsetCol, node);
+                            SetTipOrderinLayer(false, false);
+                            break;
+                        case NodeClass.PointState.REVERSE_UNLOCKED:
+                            SetTipColour(TrackVoidCol, node);
+                            SetTipOrderinLayer(false, false);
+                            break;
+                    }
+                }
+                else if (node == ParentTrack.EndNode && ParentTrack.relToEndNode == NodeClass.TrackRelationshipToNode.TRACK_MERGE)
+                {
+                    switch (node.NodeState)
+                    {
+                        case NodeClass.PointState.NORMAL_LOCKED:
+                            SetTipColour(PointUnsetCol, node);
+                            SetTipOrderinLayer(false, false);
+                            break;
+                        case NodeClass.PointState.NORMAL_UNLOCKED:
+                            SetTipColour(TrackVoidCol, node);
+                            SetTipOrderinLayer(false, false);
+                            break;
+                        case NodeClass.PointState.REVERSE_LOCKED:
+                            SetTipColour(PointSetCol, node);
+                            SetTipOrderinLayer(false, true);
+                            break;
+                        case NodeClass.PointState.REVERSE_UNLOCKED:
+                            SetTipColour(TrackUseCol, node);
+                            SetTipOrderinLayer(false, true);
+                            break;
+                    }
+                }
+            }
+        else if (node.Type == NodeClass.NodeType.POINT_OUT)
             {
-                case NodeClass.PointState.NORMAL_LOCKED:
-                    SetTipColour(PointUnsetCol, node);
-                    break;
-                case NodeClass.PointState.NORMAL_UNLOCKED:
-                    SetTipColour(TrackVoidCol, node);
-                    break;
-                case NodeClass.PointState.REVERSE_LOCKED:
-                    SetTipColour(PointSetCol, node);
-                    break;
-                case NodeClass.PointState.REVERSE_UNLOCKED:
-                    SetTipColour(TrackUseCol, node);
-                    break;
+                if (node == ParentTrack.StartNode && ParentTrack.relToStartNode == NodeClass.TrackRelationshipToNode.TRACK_OUT)
+                {
+                    switch (node.NodeState)
+                    {
+                        case NodeClass.PointState.NORMAL_LOCKED:
+                            SetTipColour(PointSetCol, node);
+                            SetTipOrderinLayer(true, true);
+                            break;
+                        case NodeClass.PointState.NORMAL_UNLOCKED:
+                            SetTipColour(TrackUseCol, node);
+                            SetTipOrderinLayer(true, true);
+                            break;
+                        case NodeClass.PointState.REVERSE_LOCKED:
+                            SetTipColour(PointUnsetCol, node);
+                            SetTipOrderinLayer(true, false);
+                            break;
+                        case NodeClass.PointState.REVERSE_UNLOCKED:
+                            SetTipColour(TrackVoidCol, node);
+                            SetTipOrderinLayer(true, false);
+                            break;
+                    }
+                }
+                else if (node == ParentTrack.StartNode && ParentTrack.relToStartNode == NodeClass.TrackRelationshipToNode.TRACK_DIVERGE)
+                {
+                    switch (node.NodeState)
+                    {
+                        case NodeClass.PointState.NORMAL_LOCKED:
+                            SetTipColour(PointUnsetCol, node);
+                            SetTipOrderinLayer(true, false);
+                            break;
+                        case NodeClass.PointState.NORMAL_UNLOCKED:
+                            SetTipColour(TrackVoidCol, node);
+                            SetTipOrderinLayer(true, false);
+                            break;
+                        case NodeClass.PointState.REVERSE_LOCKED:
+                            SetTipColour(PointSetCol, node);
+                            SetTipOrderinLayer(true, true);
+                            break;
+                        case NodeClass.PointState.REVERSE_UNLOCKED:
+                            SetTipColour(TrackUseCol, node);
+                            SetTipOrderinLayer(true, true);
+                            break;
+                    }
+                }
+                else if (node == ParentTrack.EndNode && ParentTrack.relToEndNode == NodeClass.TrackRelationshipToNode.TRACK_IN)
+                {
+                    switch (node.NodeState)
+                    {
+                        case NodeClass.PointState.NORMAL_LOCKED:
+                            SetTipColour(PointSetCol, node);
+                            break;
+                        case NodeClass.PointState.NORMAL_UNLOCKED:
+                            SetTipColour(TrackUseCol, node);
+                            break;
+                        case NodeClass.PointState.REVERSE_LOCKED:
+                            SetTipColour(PointSetCol, node);
+                            break;
+                        case NodeClass.PointState.REVERSE_UNLOCKED:
+                            SetTipColour(TrackUseCol, node);
+                            break;
+                    }
+                    SetTipOrderinLayer(false, true);
+                }
             }
-        }     
     }
 void SetTrackCol()
     {
@@ -399,6 +496,39 @@ bool SetTipColour(Color color, NodeClass atNode)
         if (temp == true)
             return true;
         else return false;
+    }
+bool SetTipOrderinLayer(bool isStart, bool isAbove)
+    {
+        int i;
+        LineRenderer left;
+        LineRenderer right;
+
+        if (isAbove)
+            i = 4;
+        else
+            i = 3;
+        
+        if (isStart)
+        {
+            if (LeftRailStartRenderer != null && RightRailStartRenderer != null)
+            {
+                left = LeftRailStartRenderer;
+                right = RightRailStartRenderer;                
+            }
+            else return false;
+        }
+        else
+        {
+            if (LeftRailEndRenderer != null && RightRailEndRenderer != null)
+            {
+                left = LeftRailEndRenderer;
+                right = RightRailEndRenderer;
+            }
+            else return false;
+        }
+
+        left.sortingOrder = right.sortingOrder = i;
+        return true;        
     }
 
 //Bevel utilities
