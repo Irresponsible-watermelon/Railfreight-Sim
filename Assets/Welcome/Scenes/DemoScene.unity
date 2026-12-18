@@ -302,6 +302,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_SortingOrder
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.data[0].x
       value: 19.96
       objectReference: {fileID: 0}
@@ -331,15 +335,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.a
@@ -347,15 +351,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.data[0].x
@@ -387,15 +391,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.a
@@ -403,15 +407,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5254528005612283326, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.size
@@ -471,15 +475,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.a
@@ -487,15 +491,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.size
@@ -529,6 +533,30 @@ PrefabInstance:
       propertyPath: m_Parameters.widthMultiplier
       value: 0.08
       objectReference: {fileID: 0}
+    - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.b
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.g
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.r
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.b
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.g
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.r
+      value: 0.4
+      objectReference: {fileID: 0}
     - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.size
       value: 3
@@ -560,6 +588,30 @@ PrefabInstance:
     - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.widthMultiplier
       value: 0.08
+      objectReference: {fileID: 0}
+    - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.b
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.g
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.r
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.b
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.g
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.r
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: EndNode
@@ -626,6 +678,10 @@ PrefabInstance:
       value: 16
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_SortingOrder
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.data[0].x
       value: 20.04
       objectReference: {fileID: 0}
@@ -655,15 +711,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.a
@@ -671,15 +727,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -905,7 +961,7 @@ MonoBehaviour:
   m_Intensity: 1
   m_LightVolumeIntensity: 1
   m_LightVolumeEnabled: 0
-  m_ApplyToSortingLayers: 00000000i
+  m_ApplyToSortingLayers: 000000008f5f9b4a075bf639i
   m_LightCookieSprite: {fileID: 0}
   m_DeprecatedPointLightCookieSprite: {fileID: 0}
   m_LightOrder: 0
@@ -1134,8 +1190,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 972446471
+  m_SortingLayer: 2
   m_SortingOrder: 10
   m_MaskInteraction: 0
   m_Sprite: {fileID: 2715653457741312609, guid: afc69edcfbdc59e4a98af00a4d278868, type: 3}
@@ -1161,7 +1217,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9abbf0fa6eed3a6428453b5e01a0c88c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  OccupiedTrack: {fileID: 1581856509}
   speed: 2
   distanceFromStart: 0
   _targetPos: 0
@@ -1169,6 +1224,7 @@ MonoBehaviour:
   locoOrientation: 0
   HasNewTarget: 0
   expectedPoint: 0
+  occupiedTrack: {fileID: 1581856509}
 --- !u!4 &1261888852 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6111495310220890567, guid: bd6aa31b8588a1248982b8b255894830, type: 3}
@@ -1227,6 +1283,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_SortingOrder
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.data[0].x
       value: 20
       objectReference: {fileID: 0}
@@ -1256,15 +1316,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.a
@@ -1272,15 +1332,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.data[0].x
@@ -1312,15 +1372,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.a
@@ -1328,15 +1388,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5254528005612283326, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.size
@@ -1384,15 +1444,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.a
@@ -1400,15 +1460,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.size
@@ -1434,6 +1494,30 @@ PrefabInstance:
       propertyPath: m_Parameters.widthMultiplier
       value: 0.08
       objectReference: {fileID: 0}
+    - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.b
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.g
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.r
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.b
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.g
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.r
+      value: 0.4
+      objectReference: {fileID: 0}
     - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.size
       value: 2
@@ -1457,6 +1541,30 @@ PrefabInstance:
     - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.widthMultiplier
       value: 0.08
+      objectReference: {fileID: 0}
+    - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.b
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.g
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.r
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.b
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.g
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.r
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: EndNode
@@ -1495,6 +1603,10 @@ PrefabInstance:
       value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_SortingOrder
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.data[0].x
       value: 20
       objectReference: {fileID: 0}
@@ -1524,15 +1636,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.a
@@ -1540,15 +1652,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2032,15 +2144,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.a
@@ -2048,15 +2160,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 2648947256671277449, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 3203858874985967726, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.size
@@ -2075,6 +2187,10 @@ PrefabInstance:
       value: 0.32
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_SortingOrder
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.data[0].x
       value: 20
       objectReference: {fileID: 0}
@@ -2104,15 +2220,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.a
@@ -2120,15 +2236,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5054517137784070999, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5254528005612283326, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.size
@@ -2141,6 +2257,10 @@ PrefabInstance:
     - target: {fileID: 5254528005612283326, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.data[1].z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_SortingOrder
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.data[0].x
@@ -2172,15 +2292,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.a
@@ -2188,15 +2308,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6377510050030679714, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.size
@@ -2218,6 +2338,30 @@ PrefabInstance:
       propertyPath: m_Parameters.widthMultiplier
       value: 0.08
       objectReference: {fileID: 0}
+    - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.b
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.g
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.r
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.b
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.g
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6557159542466377935, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.r
+      value: 0.4
+      objectReference: {fileID: 0}
     - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Positions.Array.size
       value: 2
@@ -2237,6 +2381,30 @@ PrefabInstance:
     - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.widthMultiplier
       value: 0.08
+      objectReference: {fileID: 0}
+    - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.b
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.g
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.r
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.b
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.g
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7865740698475823816, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.r
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8367438477472533909, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: EndNode
@@ -2308,15 +2476,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key0.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.a
@@ -2324,15 +2492,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.b
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.g
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8923422901968068372, guid: 40d3082f9d4d4074d9e677611531621f, type: 3}
       propertyPath: m_Parameters.colorGradient.key1.r
-      value: 1
+      value: 0.4
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2353,8 +2521,12 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5704555782934959849, guid: bd6aa31b8588a1248982b8b255894830, type: 3}
       propertyPath: connectedTracks.Array.size
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 5704555782934959849, guid: bd6aa31b8588a1248982b8b255894830, type: 3}
+      propertyPath: 'connectedTracks.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1671215773}
     - target: {fileID: 6111495310220890567, guid: bd6aa31b8588a1248982b8b255894830, type: 3}
       propertyPath: m_LocalPosition.x
       value: 40
