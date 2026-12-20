@@ -402,7 +402,8 @@ void SetTrackCol()
     {
         var renderers = new List<LineRenderer> {LeftRailRenderer, rightRailRenderer};
         
-        var occupants = ParentTrack.GetOccupants();
+        ParentTrack.GetOccupants(TrackClass.ListTarget.CarsOnTrack);
+        var occupants = ParentTrack.CarsOnTrackList; 
         if (occupants != null && occupants.Count > 0)
             TrackUseCol = TrackOccupiedCol;
         else if (ParentTrack.hasRouteSet)
