@@ -22,9 +22,14 @@ public abstract class TrackClass : MonoBehaviour
         BY_HEIARCHY,
         BY_DIRECTION,
     }
-
+    public enum ListTarget
+    {
+        CarsOnTrack,
+        LeadUnitsOnTrack,
+        TrainsOnTrack,
+    }
 // Events
-public static event Action<TrackClass> WhoOnTrack;
+public static event Action<TrackClass, ListTarget> WhoOnTrack;
 
 // Consts
 private const float DISTANCE_TOLERANCE = 0.0001f;
@@ -51,7 +56,9 @@ public TrackVisuals VisualScript => visualScript;
 
 // Public variables
 public bool hasRouteSet;
-public List<GameObject> VehicleList;
+public List<CarClass> CarsOnTrackList;
+public List<CarClass> LeadUnitsOnTrack;
+public List<TrainClass> TrainsOnTrack;
 
 // Private Variables / internally set things
 private float sectionLength;
@@ -210,13 +217,31 @@ public virtual NodeClass GetLastNode(NodeClass nextNode)
     {
         return GetNextNode(nextNode);
     }
-public virtual List<GameObject> GetOccupants()
+public virtual bool GetOccupants(ListTarget target)
     {
-        VehicleList = new();
-        WhoOnTrack?.Invoke(this);
-        if (VehicleList.Count > 0 && VehicleList != null)
-            return VehicleList;
-        else return null;
+        switch (target)
+        {
+            case ListTarget.CarsOnTrack:
+                CarsOnTrackList = new();
+                WhoOnTrack?.Invoke(this, ListTarget.CarsOnTrack);
+                if (CarsOnTrackList.Count > 0 && CarsOnTrackList != null)
+                    return true;
+                break;
+            case ListTarget.LeadUnitsOnTrack:
+                LeadUnitsOnTrack = new();
+                WhoOnTrack?.Invoke(this, ListTarget.LeadUnitsOnTrack);
+                if (LeadUnitsOnTrack.Count > 0 && LeadUnitsOnTrack != null)
+                    return true;
+                break;
+            case ListTarget.TrainsOnTrack:
+                TrainsOnTrack = new();
+                WhoOnTrack?.Invoke(this, ListTarget.TrainsOnTrack);
+                if (TrainsOnTrack.Count > 0 && TrainsOnTrack != null)
+                    return true;
+                break;
+
+        }
+        return false;
     }
 
 // Internal Utilities
