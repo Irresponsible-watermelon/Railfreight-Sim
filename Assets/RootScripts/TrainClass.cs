@@ -3,6 +3,14 @@ using System.Collections.Generic;
 using System;
 using Unity.VisualScripting;
 
+
+[System.Serializable]
+public class MovementRecord
+{
+    public TrackClass track;
+    public float startDistance;
+    public float endDistance;
+}
 public class TrainClass : MonoBehaviour
 {
 // Enums
@@ -27,11 +35,14 @@ public const float COUPLER_SIZE = 0.1f;
 [SerializeField] private List<TrackClass> _trailingOccupiedTracks;
 [SerializeField] private bool HasNewTarget;
 [SerializeField] private NodeClass.PointState _expectedPointState;
+[SerializeField] private CarClass carPrefab;
+[SerializeField] private TrainClass trainPrefab;
 private float _distanceLeft;
 private float _targetPos;
 private Direction _trainDirection;
 private float _leadDistanceFromStart;
 private TrackClass _lastLeadOccupiedTrack;
+private List<MovementRecord> _movementsList = new();
 
 // public static variables 
 public IReadOnlyList<CarClass> Consist => _consist;
@@ -147,8 +158,7 @@ bool JoinTrain(TrainClass trainToAdd, bool atRear)
                 }
                 _consist.AddRange(trainToAdd.Consist);
                 Destroy(trainToAdd.gameObject);
-                if (trainToAdd == null)
-                    success = true;
+                success = true;
             }
             else
             {
@@ -159,8 +169,7 @@ bool JoinTrain(TrainClass trainToAdd, bool atRear)
                 }
                 _consist.InsertRange(0, trainToAdd.Consist);
                 Destroy(trainToAdd.gameObject);
-                if (trainToAdd == null)
-                    success = true;
+                success = true;
                 Consist[0].SetLeadingState(true);
                 
             }
@@ -174,8 +183,9 @@ bool SeparateTrains(bool fromStart, int carsToSeperate, ref TrainClass newTrain)
         {
             if (!fromStart)
             {
-                Destroy(newTrain.gameObject);
-                newTrain = new();
+                if (newTrain != null)
+                    Destroy(newTrain.gameObject);
+                newTrain = Instantiate(trainPrefab);
                 var iteration = 0;
                 for (int x = Consist.Count - carsToSeperate; x > 0; x--)
                 {
@@ -189,8 +199,9 @@ bool SeparateTrains(bool fromStart, int carsToSeperate, ref TrainClass newTrain)
             }
             else
             {
-                Destroy(newTrain);
-                newTrain = new();
+                if (newTrain != null)
+                    Destroy(newTrain);
+                newTrain = Instantiate(trainPrefab);
                 for (int i = 0; i < carsToSeperate; i++)
                 {
                     Consist[i].SetParentTrain(newTrain);
@@ -273,9 +284,12 @@ private void MoveLeadingUnit()
             return;
         }
 
+        float prevDistance = LeadDistanceFromStart;
         LeadDistanceFromStart = NewDistance;
         LeadingCar.transform.position = LeadOccupiedTrack.GetPosAtDistance(LeadDistanceFromStart, out _);
         LeadOccupiedTrack.VisualScript.UpdateColours();
+
+        OnMovement?.Invoke(LeadOccupiedTrack, prevDistance, LeadDistanceFromStart);
 
     }
 
@@ -288,7 +302,7 @@ private void OnNextNodeReached(float remainder)
             {
                 reachedNode = LeadOccupiedTrack.StartNode;
 
-                if (reachedNode.Type == NodeClass.NodeType.POINT_IN)
+                if (reachedNode != null && reachedNode.Type == NodeClass.NodeType.POINT_IN)
                     hasRev = true;
             }
 
@@ -296,7 +310,7 @@ private void OnNextNodeReached(float remainder)
         {
             reachedNode = LeadOccupiedTrack.EndNode;
             
-            if (reachedNode.Type == NodeClass.NodeType.POINT_OUT)
+            if (reachedNode != null && reachedNode.Type == NodeClass.NodeType.POINT_OUT)
                 hasRev = true;
         }
         if (reachedNode == null)
@@ -389,7 +403,62 @@ private void EnterNextSection(TrackClass nextTrack, NodeClass entryNode, float r
     }
 void SpeedSet()
 {}
+void RecordMovement(TrackClass Track, float StartDistance, float EndDistance)
+    {
+        _movementsList.Add(new MovementRecord
+        {
+           track = Track,
+           startDistance = StartDistance,
+           endDistance = EndDistance 
+        });
+        Debug.Log($"Movement recorded: {_movementsList[^1]}");
+    
+    }
+public bool GetPosBehind(float DistanceBehind, out TrackClass Track, out float DistanceFromTrackStart)
+    {
+        float remainingDistance = 0;
+        float distanceTravelled = 0;
+        MovementRecord prevRecord = null;
+        MovementRecord latestRecord = null;
+        int direction;
 
+        if (_movementsList == null || _movementsList.Count == 0)
+        {
+            Track = null;
+            DistanceFromTrackStart = 0;
+            return false;
+        }
+
+        for (int i = _movementsList.Count; i < _movementsList.Count; i--)
+        {
+            if (latestRecord != null)
+                prevRecord = latestRecord;
+            latestRecord = _movementsList[i];
+
+            distanceTravelled = _movementsList[i].startDistance - _movementsList[i].endDistance;
+            remainingDistance += Mathf.Abs(distanceTravelled);
+            if (remainingDistance >= DistanceBehind)
+                break;
+
+        }
+        Track = latestRecord.track;
+        if (distanceTravelled < 0)
+            direction = 1;
+        else
+            direction = -1;
+        Track = latestRecord.track;
+        DistanceFromTrackStart = latestRecord.endDistance - (remainingDistance * direction);
+        
+        if (_movementsList.Count > Consist.Count)
+        {
+            _movementsList.RemoveRange(0,_movementsList.Count - Consist.Count);
+        }
+        
+        if (Track != null)
+            return true;
+        else return false;
+                
+    }
 void DisseminateMovement()
     {
     }

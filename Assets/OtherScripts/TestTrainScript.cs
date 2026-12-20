@@ -86,11 +86,11 @@ private void Update()
     }
     void OnEnable()
     {
-        TrackClass.WhoOnTrack += OnTrackAskforOccupants;
+        
     }
     void OnDisable()
     {
-        TrackClass.WhoOnTrack -= OnTrackAskforOccupants;       
+        
     }
     private void Start()
     {
@@ -279,13 +279,6 @@ private void SpeedSet()
             speed += 0.01f;
 
         speed = Mathf.Clamp(speed, 0.5f, 3f);
-    }
-private void OnTrackAskforOccupants(TrackClass track)
-    {
-        if (track != OccupiedTrack)
-            return;
-        else
-            track.VehicleList.Add(this.gameObject);
     }
 IEnumerator DemoSequence()
     {

@@ -78,3 +78,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TrainClass
   _consist:
   - {fileID: 0}
+  _leadOccupiedTrack: {fileID: 0}
+  _trailingOccupiedTracks: []
+  HasNewTarget: 0
+  _expectedPointState: 0
+  carPrefab: {fileID: 7697973649150946202, guid: 4b8726e6c5fba7a478e3d2d7d6e5c7af, type: 3}
+  trainPrefab: {fileID: 1948831272504876185}
