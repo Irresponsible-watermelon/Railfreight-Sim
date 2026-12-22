@@ -136,6 +136,38 @@ public bool SetPointState(PointState newState)
 
         return true;
     }
+public bool SetNodePointState(PointState newState)
+    {
+        if (nodusOperandi != NodusOperandi.NODE_SET_POINT || Type == NodeType.FLAT_CROSS)
+            return false;
+
+        _pointState = newState;
+
+        if (connectedTracks == null)
+        {
+            Debug.LogError($"Node {name} has no connected-track list.", this);
+            return true;
+        }
+
+        foreach (TrackClass track in connectedTracks)
+        {
+            if (track == null)
+            {
+                Debug.LogError($"Node {name} has a null connected track.", this);
+                continue;
+            }
+
+            if (track.VisualScript == null)
+            {
+                Debug.LogError($"Track {track.name} has no TrackVisuals component assigned.", track);
+                continue;
+            }
+
+            track.VisualScript.UpdateColours();
+        }
+
+        return true;
+    }
 public List<TrackClass> GetNextSections(TrackClass caller)
 {
     Debug.Log($"Caller: {caller.name}");

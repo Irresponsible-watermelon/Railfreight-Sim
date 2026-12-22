@@ -1,4 +1,5 @@
 using System;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class CarClass : MonoBehaviour
@@ -15,10 +16,39 @@ public class CarClass : MonoBehaviour
     [SerializeField] private CarType _type;
     [SerializeField] private bool _isLeading;
     [SerializeField] private TrainClass _parentTrain;
+    private int consistIndex;
+    private bool _isSubscribedToMovement;
+
     public CarType Type => _type;
     public bool isLeading => _isLeading;
     public TrackClass CarOccupiedTrack;
-    public TrainClass ParentTrain => _parentTrain;
+    public float Offset;
+    public TrainClass ParentTrain
+    {
+        get => _parentTrain;
+        set
+        {
+            if (_parentTrain != value)
+                UnsubscribeFromMovement();
+
+            _parentTrain = value;
+            if (_parentTrain == null)
+            {
+                consistIndex = -1;
+                Offset = 0f;
+                return;
+            }
+
+            if (!_parentTrain.GetIndexInConsist(this, out consistIndex))
+            {
+                Debug.LogError($"Car {name} is not in its assigned train's consist.", this);
+                return;
+            }
+
+            Offset = CalculateOffset();
+            SubscribeToMovement();
+        }
+    }
 
     public void SetLeadingState(bool state)
     {
@@ -43,16 +73,60 @@ public class CarClass : MonoBehaviour
         }
     }
 
+    void OnMovementOrder(TrainClass movingTrain)
+    {
+        if (movingTrain != _parentTrain)
+            return;
+
+        if (!movingTrain.GetPosBehind(Offset, out TrackClass track, out float distance))
+        {
+            Debug.LogError($"Could not find a position for car {name} behind its train's leading car.", this);
+            return;
+        }
+
+        CarOccupiedTrack = track;
+        transform.position = track.GetPosAtDistance(distance, out _);
+    }
     public void SetParentTrain(TrainClass train)
     {
-        _parentTrain = train;
+        ParentTrain = train;
     }
     void OnEnable()
     {
-        TrackClass.WhoOnTrack += OnTrackAsk;        
+        TrackClass.WhoOnTrack += OnTrackAsk;
+        if (_parentTrain != null)
+            ParentTrain = _parentTrain;
     }
     void OnDisable()
     {
         TrackClass.WhoOnTrack -= OnTrackAsk;
+        UnsubscribeFromMovement();
+    }
+    private void SubscribeToMovement()
+    {
+        if (!_isSubscribedToMovement && isActiveAndEnabled && _parentTrain != null)
+        {
+            _parentTrain.OnMovement += OnMovementOrder;
+            _isSubscribedToMovement = true;
+        }
+    }
+    private void UnsubscribeFromMovement()
+    {
+        if (_isSubscribedToMovement && _parentTrain != null)
+            _parentTrain.OnMovement -= OnMovementOrder;
+
+        _isSubscribedToMovement = false;
+    }
+    private float CalculateOffset()
+    {
+        CarClass leadingCar = _parentTrain.LeadingCar;
+        if (leadingCar == null || !_parentTrain.GetIndexInConsist(leadingCar, out int leadingIndex))
+        {
+            Debug.LogError($"Train {_parentTrain.name} has no leading car.", this);
+            return 0f;
+        }
+
+        return Mathf.Abs(consistIndex - leadingIndex) *
+            (TrainClass.CAR_LENGTH + TrainClass.COUPLER_SIZE);
     }
 }
