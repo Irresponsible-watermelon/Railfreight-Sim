@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -12,17 +13,25 @@ public class CarClass : MonoBehaviour
         COAL,
         FLAT_EMPTY
     }
-
+    public enum carOrientation
+    {
+        NORMAL,
+        REVERSE
+    }
     [SerializeField] private CarType _type;
     [SerializeField] private bool _isLeading;
     [SerializeField] private TrainClass _parentTrain;
+    [SerializeField] private BoxCollider2D collider;
+    [SerializeField] private SpriteRenderer renderer;
     private int consistIndex;
     private bool _isSubscribedToMovement;
 
     public CarType Type => _type;
     public bool isLeading => _isLeading;
     public TrackClass CarOccupiedTrack;
+    public float DistanceOnTrack;
     public float Offset;
+    public carOrientation Orientation;
     public TrainClass ParentTrain
     {
         get => _parentTrain;
@@ -84,8 +93,10 @@ public class CarClass : MonoBehaviour
             return;
         }
 
+        DistanceOnTrack = distance;
         CarOccupiedTrack = track;
         transform.position = track.GetPosAtDistance(distance, out _);
+        SetRotation();
     }
     public void SetParentTrain(TrainClass train)
     {
@@ -94,6 +105,7 @@ public class CarClass : MonoBehaviour
     void OnEnable()
     {
         TrackClass.WhoOnTrack += OnTrackAsk;
+        EstablishCollider();
         if (_parentTrain != null)
             ParentTrain = _parentTrain;
     }
@@ -116,6 +128,7 @@ public class CarClass : MonoBehaviour
             _parentTrain.OnMovement -= OnMovementOrder;
 
         _isSubscribedToMovement = false;
+        collider = null;
     }
     private float CalculateOffset()
     {
@@ -129,4 +142,44 @@ public class CarClass : MonoBehaviour
         return Mathf.Abs(consistIndex - leadingIndex) *
             (TrainClass.CAR_LENGTH + TrainClass.COUPLER_SIZE);
     }
+    private bool SetRotation()
+    {
+        var dirVect = CarOccupiedTrack.GetDirectionAtDistance(DistanceOnTrack);
+        var output = true;
+
+        if (Orientation == carOrientation.REVERSE)
+        {
+            renderer.flipX = true;
+        }
+        else
+        {
+            renderer.flipX = false;
+        }
+
+        var angle = Mathf.Atan2(dirVect.y, dirVect.x) * Mathf.Rad2Deg;
+
+        transform.rotation = Quaternion.Euler(0f, 0f, angle);
+
+        return output;
+    }
+    void EstablishCollider()
+    {
+        var spriteBounds = renderer.sprite.bounds;
+        collider.size = spriteBounds.size;
+        collider.offset = spriteBounds.center;
+    }
+    void OnMouseDown()
+    {
+        StartCoroutine(WaitForClick());
+    }
+    private IEnumerator WaitForClick()
+    {
+        
+        yield break;
+    }
+    void SetRoute()
+    {}
+    void CheckRoute()
+    {}
+
 }

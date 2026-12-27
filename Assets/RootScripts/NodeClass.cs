@@ -38,6 +38,7 @@ public class NodeClass : MonoBehaviour
 [SerializeField] private NodeType type;
 [SerializeField] private NodusOperandi nodusOperandi;
 [SerializeField] private PointState _pointState;
+[SerializeField] private BoxCollider2D collider;
 
 // Private fields
 private TrackClass _inMain;

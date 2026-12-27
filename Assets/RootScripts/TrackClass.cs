@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System;
 using Unity.VisualScripting;
+using UnityEngine.InputSystem;
 
 [ExecuteAlways]
 public abstract class TrackClass : MonoBehaviour
@@ -30,7 +31,7 @@ public abstract class TrackClass : MonoBehaviour
     }
 // Events
 public static event Action<TrackClass, ListTarget> WhoOnTrack;
-
+public static event Action<TrackClass, float> TrackClicked;
 // Consts
 private const float DISTANCE_TOLERANCE = 0.0001f;
 private const float COLLISION_TOLERANCE = 0.001f;
@@ -46,6 +47,7 @@ public NodeClass.TrackRelationshipToNode relToEndNode;
 [SerializeField] private bool hasPathPoints;
 [SerializeField] private GameObject pathPointContainer;
 [SerializeField] private TrackVisuals visualScript;
+[SerializeField] private EdgeCollider2D collider;
 
 // Public statics
 public bool HasPathPoints => hasPathPoints;
@@ -53,6 +55,7 @@ public TrackDirection Direction => direction;
 public float SectionLength => sectionLength;
 public List<float> SegmentLengths => segmentLengths;
 public TrackVisuals VisualScript => visualScript;
+public EdgeCollider2D Collider => collider;
 
 // Public variables
 public bool hasRouteSet;
@@ -117,6 +120,16 @@ public virtual void SetPoints()
         VectorPoints.AddRange(PathPoints);
         if(EndNode != null)
             VectorPoints.Add(EndNode.transform);
+        
+        if (VectorPoints != null && VectorPoints.Count > 0)
+        {
+            List<Vector2> points = new();
+            foreach(Transform thing in VectorPoints)
+            {
+                points.Add(thing.position);
+            }
+            Collider.SetPoints(points);
+        }
     }
 private void SortPoints(List<Transform> list,TrackDirection direction)
     {
@@ -317,4 +330,77 @@ private void OnDrawGizmos()
         }
     }
 
+private void OnMouseDown()
+    {
+        if (TrainsOnTrack.Count < 1 || !GetMousePos(out Vector3 mousePos) || !WorldToTrack(mousePos, out float distance, out Vector3 point))
+            return;
+        else TrackClicked?.Invoke(this, distance);
+    }
+private bool GetMousePos(out Vector3 pos)
+    {
+        var output = false;
+        pos = Vector3.zero;
+        if (Camera.main == null)
+        {
+            Debug.LogError("No Main cam set");
+        }
+
+        Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+        Vector3 planePoint;
+        if (VectorPoints.Count > 0)
+        {
+            planePoint = VectorPoints[0].position;
+        }
+        else
+        {
+            planePoint = transform.position;
+        }
+
+        Plane trackPlane = new Plane(Vector3.forward, planePoint);
+        if (trackPlane.Raycast(ray, out float distance))
+        {
+            pos = ray.GetPoint(distance);
+            Debug.Log($"Click occured @ {pos}");
+            output = true;
+        }
+        return output;
+    }
+private bool WorldToTrack(Vector3 worldPos, out float distance, out Vector3 closestPoint)
+    {
+        var success = false;
+        distance = 0;
+        closestPoint = Vector3.zero;
+
+        if (VectorPoints == null || VectorPoints.Count < 2)
+            return success;
+
+        var bestSquareDistance = Mathf.Infinity;
+        var distanceBeforeSegment = 0f;
+
+        for (int i = 0; i < VectorPoints.Count - 1; i++)
+        {
+            var a = VectorPoints[i].position;
+            var b = VectorPoints[i + 1].position;
+            var segment = b - a;
+        
+            var lengthSquared = segment.sqrMagnitude;
+
+            if (lengthSquared <=  Mathf.Epsilon)
+                continue;
+            
+            var t = Mathf.Clamp01(Vector3.Dot(worldPos - a, segment) / lengthSquared);
+            var candidate = a + t * segment;
+            var squareDistance = (worldPos - candidate).sqrMagnitude;
+
+            if (squareDistance < bestSquareDistance)
+            {
+                bestSquareDistance = squareDistance;
+                closestPoint = candidate;
+                distance = distanceBeforeSegment + t * SegmentLengths[i];
+                success = true;
+            }
+            distanceBeforeSegment += SegmentLengths[i];
+        }
+        return success;
+    }
 }
