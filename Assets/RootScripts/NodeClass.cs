@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System;
 public class NodeClass : MonoBehaviour
 {
     // Node property enums
@@ -51,6 +52,8 @@ public NodusOperandi NodeMOO => nodusOperandi;
 public PointState NodeState => _pointState; 
 public IReadOnlyList<TrackClass> ConnectedTracks => connectedTracks;
 public NodeType Type => type;
+public static event Action<NodeClass> NodeClickedForRoute;
+public static int NodeClickedSubscriptionCount => NodeClickedForRoute?. GetInvocationList().Length ?? 0;
 
 public TrackClass InMain => _inMain;
 public TrackClass InMerge => _inMerge;
@@ -268,4 +271,26 @@ private bool IsTrackSectionsUnique()
         return output;
     }
 
+    void OnMouseDown()
+    {
+        if (NodeClickedSubscriptionCount > 0)
+            NodeClickedForRoute?.Invoke(this);
+        else
+        {
+            switch (NodeState)
+            {
+                case PointState.NORMAL_LOCKED:
+                    break;
+                case PointState.REVERSE_LOCKED:
+                    break;
+                case PointState.NORMAL_UNLOCKED:
+                    SetNodePointState(PointState.REVERSE_UNLOCKED);
+                    break;
+                case PointState.REVERSE_UNLOCKED:
+                    SetNodePointState(PointState.NORMAL_UNLOCKED);
+                    break;
+            } 
+        }
+    
+    }
 }

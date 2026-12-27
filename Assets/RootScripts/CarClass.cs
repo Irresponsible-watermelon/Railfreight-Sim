@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
-
+using UnityEngine.UIElements;
 public class CarClass : MonoBehaviour
 {
     public enum CarType
@@ -25,6 +25,8 @@ public class CarClass : MonoBehaviour
     [SerializeField] private SpriteRenderer renderer;
     private int consistIndex;
     private bool _isSubscribedToMovement;
+    private bool hasSecondClickHappened;
+    private bool isClickInfoReady;
 
     public CarType Type => _type;
     public bool isLeading => _isLeading;
@@ -174,12 +176,33 @@ public class CarClass : MonoBehaviour
     }
     private IEnumerator WaitForClick()
     {
+        hasSecondClickHappened = false;
+        TrackClass.TrackClicked += OnTrackClicked;
+        NodeClass.NodeClickedForRoute += OnNodeClicked;
         
-        yield break;
+        yield return new WaitUntil(() => (hasSecondClickHappened && isClickInfoReady));
     }
-    void SetRoute()
+    void FindRouteToTrackPoint(TrackClass track, float distanceAlongTrack)
     {}
-    void CheckRoute()
+    void FindRouteToNode(NodeClass node)
     {}
+    void CheckRouteAgainstPoints()
+    {}
+    void OnTrackClicked(TrackClass track, float distanceAlongTrack)
+    {
+        NodeClass.NodeClickedForRoute -= OnNodeClicked;
+        TrackClass.TrackClicked -= OnTrackClicked;
+        hasSecondClickHappened = true;
+
+        FindRouteToTrackPoint(track, distanceAlongTrack);
+    }
+    void OnNodeClicked(NodeClass node)
+    {
+        TrackClass.TrackClicked -= OnTrackClicked;
+        NodeClass.NodeClickedForRoute -= OnNodeClicked;
+        hasSecondClickHappened = true;
+
+        FindRouteToNode(node);
+    }
 
 }
