@@ -75,6 +75,14 @@ public class NewTrainScript : TrainClass
 
         TargetPos = -30;
 
+        yield return new WaitUntil(() => (DistanceLeft <= DISTANCE_TOLERANCE));
+
+        SetDemoNodePointState(A1_3, NodeClass.PointState.NORMAL_UNLOCKED);
+        SetDemoNodePointState(A3_5, NodeClass.PointState.NORMAL_UNLOCKED);
+        SetDemoNodePointState(A5_7, NodeClass.PointState.NORMAL_UNLOCKED);
+        SetDemoNodePointState(B1_3, NodeClass.PointState.NORMAL_UNLOCKED);
+        SetDemoNodePointState(M1_3, NodeClass.PointState.NORMAL_UNLOCKED);
+
     }
 
     private bool SetDemoNodePointState(NodeClass node, NodeClass.PointState state)
