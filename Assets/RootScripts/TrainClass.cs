@@ -24,6 +24,7 @@ public enum Direction
 // Consts
 public const float DISTANCE_TOLERANCE = 0.0001f;
 public const float COLLISION_TOLERANCE = 0.001f;
+public const float COUPLING_TOLERANCE = 0.2f;
 
 public const float CAR_LENGTH = 3f;
 public const float CAR_WIDTH = 0.7f;
@@ -47,14 +48,17 @@ private List<MovementRecord> _movementsList = new();
 // public static variables 
 public IReadOnlyList<CarClass> Consist => _consist;
 // LeadOccupiedTrack, previousDistanceLeft, newDistanceLeft
-public static event Action<TrackClass, float, float> OnMovement;
+public event Action<TrainClass> OnMovement;
 public CarClass LeadingCar
     {
         get
         {
-            if (Consist[0].isLeading)
+            if (Consist == null || Consist.Count == 0)
+                return null;
+
+            if (Consist[0] != null && Consist[0].isLeading)
                 return Consist[0];
-            else if (Consist[^1].isLeading)
+            else if (Consist[^1] != null && Consist[^1].isLeading)
                 return Consist[^1];
             else return null;
         }
@@ -101,23 +105,32 @@ private TrackClass LastLeadOccupiedTrack => _lastLeadOccupiedTrack;
 
 
 // Consist management
-bool InsertCar(CarClass Car, int indexPos, bool nullCheckOverride = false)
+public virtual bool InsertCar(CarClass Car, int indexPos, bool nullCheckOverride = false)
     {
-        var success = false;
-        if (indexPos == 0)
-            Consist[0].SetLeadingState(false);
-        if (!IsCarInTrain(Car, nullCheckOverride) && ((Consist[indexPos] != null) || nullCheckOverride))
+        if (Car == null)
         {
-            _consist.Insert(indexPos, Car);
-            Car.SetParentTrain(this);
-            if (Consist[indexPos] == Car)
-                success = true;
+            Debug.LogError("Cannot insert a null car", this);
+            return false;
         }
+        if (indexPos < 0 || indexPos > Consist.Count)
+        {
+            Debug.LogError($"Invalid consist index: {indexPos}", this);
+            return false;
+        }
+        if (!nullCheckOverride && IsCarInTrain(Car))
+            return false;
+
+        if (indexPos == 0 && Consist.Count > 0 && Consist[0] != null)
+            Consist[0].SetLeadingState(false);
+
+        _consist.Insert(indexPos, Car);
         if (indexPos == 0)
-            Consist[0].SetLeadingState(true);
-        return success;
+            Car.SetLeadingState(true);
+
+        RefreshConsistCarLinks();
+        return Consist[indexPos] == Car;
     }
-bool RemoveCar(CarClass Car, out int indexPos)
+public virtual bool RemoveCar(CarClass Car, out int indexPos)
     {
         var success = false;
         indexPos = 0;
@@ -139,11 +152,13 @@ bool RemoveCar(CarClass Car, out int indexPos)
             Car.SetParentTrain(null);
             if (indexPos == 0)
                 Consist[0].SetLeadingState(true);
+            RefreshConsistCarLinks();
+            NotifyMovement();
             return success;        
         }
         return success;
     }
-bool JoinTrain(TrainClass trainToAdd, bool atRear)
+public virtual bool JoinTrain(TrainClass trainToAdd, bool atRear)
     {
         var success = false;
 
@@ -152,63 +167,191 @@ bool JoinTrain(TrainClass trainToAdd, bool atRear)
             if (atRear)
             {
                 trainToAdd.Consist[0].SetLeadingState(false);
-                foreach (CarClass Car in trainToAdd.Consist)
-                {
-                    Car.SetParentTrain(this);
-                }
                 _consist.AddRange(trainToAdd.Consist);
+                RefreshConsistCarLinks();
                 Destroy(trainToAdd.gameObject);
                 success = true;
             }
             else
             {
                 Consist[0].SetLeadingState(false);
-                foreach (CarClass Car in trainToAdd.Consist)
-                {
-                    Car.SetParentTrain(this);
-                }
                 _consist.InsertRange(0, trainToAdd.Consist);
+                Consist[0].SetLeadingState(true);
+                RefreshConsistCarLinks();
                 Destroy(trainToAdd.gameObject);
                 success = true;
-                Consist[0].SetLeadingState(true);
-                
             }
+
+            if (success)
+                NotifyMovement();
         }
         return success;
     }
-bool SeparateTrains(bool fromStart, int carsToSeperate, ref TrainClass newTrain)
+public virtual bool JoinTrainAtRearAsNewLead(TrainClass trainToAdd)
+    {
+        if (trainToAdd == null || trainToAdd == this || Consist.Count == 0 ||
+            trainToAdd.Consist == null || trainToAdd.Consist.Count != 1)
+        {
+            Debug.LogError("A runaround join requires a non-empty train and a single-car incoming train.", this);
+            return false;
+        }
+
+        CarClass joiningLead = trainToAdd.LeadingCar;
+        if (LeadingCar == null || LeadingCar != Consist[0] ||
+            joiningLead == null || joiningLead != trainToAdd.Consist[0])
+        {
+            Debug.LogError("The runaround join requires both trains to have their leading car at consist index zero.", this);
+            return false;
+        }
+
+        float couplingDistance = Consist.Count * (CAR_LENGTH + COUPLER_SIZE);
+        if (!TryGetPosBehind(
+                couplingDistance,
+                out TrackClass couplingTrack,
+                out float couplingPosition,
+                out int couplingHistoryIndex))
+        {
+            Debug.LogError("Not enough movement history to rebuild the consist after the runaround.", this);
+            return false;
+        }
+
+        if (trainToAdd.LeadOccupiedTrack == null)
+        {
+            Debug.LogError(
+                $"Runaround unit {joiningLead.name} has no occupied track.",
+                joiningLead);
+            return false;
+        }
+
+        Vector3 expectedCouplingPosition = couplingTrack.GetPosAtDistance(couplingPosition, out _);
+        Vector3 actualCouplingPosition = trainToAdd.LeadOccupiedTrack.GetPosAtDistance(
+            trainToAdd.LeadDistanceFromStart,
+            out _);
+        float couplingGap = Vector3.Distance(expectedCouplingPosition, actualCouplingPosition);
+        if (couplingGap > COUPLING_TOLERANCE)
+        {
+            Debug.LogError(
+                $"Runaround unit {joiningLead.name} is not positioned at the rear coupling point of train {name}. " +
+                $"Expected {couplingTrack.name} at {couplingPosition:F3} " +
+                $"({expectedCouplingPosition}); actual {trainToAdd.LeadOccupiedTrack.name} " +
+                $"at {trainToAdd.LeadDistanceFromStart:F3} ({actualCouplingPosition}), " +
+                $"gap {couplingGap:F3} exceeds the {COUPLING_TOLERANCE:F3} coupling tolerance.",
+                joiningLead);
+            return false;
+        }
+
+        var reversedHistory = new List<MovementRecord>();
+        for (int i = _movementsList.Count - 1; i >= couplingHistoryIndex; i--)
+        {
+            MovementRecord record = _movementsList[i];
+            float startDistance = i == couplingHistoryIndex
+                ? couplingPosition
+                : record.startDistance;
+            if (Mathf.Abs(record.endDistance - startDistance) <= DISTANCE_TOLERANCE)
+                continue;
+
+            reversedHistory.Add(new MovementRecord
+            {
+                track = record.track,
+                startDistance = record.endDistance,
+                endDistance = startDistance
+            });
+        }
+
+        if (reversedHistory.Count == 0)
+        {
+            Debug.LogError("Movement history does not contain a usable path for the runaround consist.", this);
+            return false;
+        }
+
+        foreach (CarClass car in _consist)
+        {
+            if (car != null)
+                car.SetLeadingState(false);
+        }
+
+        _consist.Add(joiningLead);
+        joiningLead.SetLeadingState(true);
+        _leadOccupiedTrack = couplingTrack;
+        _leadDistanceFromStart = couplingPosition;
+        _lastLeadOccupiedTrack = _leadOccupiedTrack;
+        _movementsList.Clear();
+        _movementsList.AddRange(reversedHistory);
+
+        RefreshConsistCarLinks();
+        TrimMovementHistory();
+        NotifyMovement();
+        Destroy(trainToAdd.gameObject);
+        return true;
+    }
+public virtual bool SeparateTrains(bool fromStart, int carsToSeperate, ref TrainClass newTrain)
     {
         var success = false;
         if (carsToSeperate < Consist.Count)
         {
             if (!fromStart)
             {
+                float distanceBehind = (Consist.Count - carsToSeperate) * (CAR_LENGTH + COUPLER_SIZE);
+                if (!TryGetPosBehind(distanceBehind, out TrackClass newTrainTrack, out float newTrainDistance, out int historyIndex))
+                {
+                    Debug.LogError("Not enough movement history to separate the trailing cars.", this);
+                    return false;
+                }
+
                 if (newTrain != null)
                     Destroy(newTrain.gameObject);
                 newTrain = Instantiate(trainPrefab);
+                newTrain._leadOccupiedTrack = newTrainTrack;
+                newTrain._leadDistanceFromStart = newTrainDistance;
+                CopyMovementHistoryTo(newTrain, historyIndex, newTrainDistance);
                 var iteration = 0;
                 for (int x = Consist.Count - carsToSeperate; x > 0; x--)
                 {
-                    Consist[x].SetParentTrain(newTrain);
                     newTrain.InsertCar(Consist[x], iteration, true);
                     iteration++;
                 }
                 _consist.RemoveRange(Consist.Count - carsToSeperate, carsToSeperate);
                 newTrain.Consist[0].SetLeadingState(true);
+                RefreshConsistCarLinks();
+                newTrain.RefreshConsistCarLinks();
+                newTrain.TrimMovementHistory();
+                NotifyMovement();
+                newTrain.NotifyMovement();
                 success = true;
             }
             else
             {
+                float distanceBehind = carsToSeperate * (CAR_LENGTH + COUPLER_SIZE);
+                if (!TryGetPosBehind(distanceBehind, out TrackClass remainingTrainTrack, out float remainingTrainDistance, out int historyIndex))
+                {
+                    Debug.LogError("Not enough movement history to update the remaining train after separation.", this);
+                    return false;
+                }
+
                 if (newTrain != null)
-                    Destroy(newTrain);
+                    Destroy(newTrain.gameObject);
                 newTrain = Instantiate(trainPrefab);
+                newTrain._leadOccupiedTrack = LeadOccupiedTrack;
+                newTrain._leadDistanceFromStart = LeadDistanceFromStart;
+                CopyMovementHistoryTo(newTrain, _movementsList.Count - 1, LeadDistanceFromStart);
                 for (int i = 0; i < carsToSeperate; i++)
                 {
-                    Consist[i].SetParentTrain(newTrain);
+                    if (Consist[i] == null)
+                        return false;
                     newTrain.InsertCar(Consist[i], i, true);
                 }
                 _consist.RemoveRange(0, carsToSeperate);
                 Consist[0].SetLeadingState(true);
+                _leadOccupiedTrack = remainingTrainTrack;
+                _leadDistanceFromStart = remainingTrainDistance;
+                LeadingCar.transform.position = LeadOccupiedTrack.GetPosAtDistance(LeadDistanceFromStart, out _);
+                TruncateMovementHistoryAt(historyIndex, remainingTrainDistance);
+                RefreshConsistCarLinks();
+                newTrain.RefreshConsistCarLinks();
+                TrimMovementHistory();
+                newTrain.TrimMovementHistory();
+                NotifyMovement();
+                newTrain.NotifyMovement();
                 success = true;
             }
         }
@@ -250,7 +393,7 @@ private void OnNewTargetSet()
 
         HasNewTarget = false;
     }
-private void MoveLeadingUnit()
+public virtual void MoveLeadingUnit()
     {
         SpeedSet();
 
@@ -265,22 +408,30 @@ private void MoveLeadingUnit()
         if (NewDistance >= LeadOccupiedTrack.SectionLength - DISTANCE_TOLERANCE)
         {
             float remainder = Mathf.Max(0f, NewDistance - LeadOccupiedTrack.SectionLength);
+            TrackClass movementTrack = LeadOccupiedTrack;
+            float movementStartDistance = LeadDistanceFromStart;
 
             LeadDistanceFromStart = LeadOccupiedTrack.SectionLength;
             LeadingCar.transform.position = LeadOccupiedTrack.GetPosAtDistance(LeadDistanceFromStart, out _);
+            RecordMovement(movementTrack, movementStartDistance, LeadDistanceFromStart);
 
             OnNextNodeReached(remainder);
+            NotifyMovement();
             return;
         }
 
         if (NewDistance <= DISTANCE_TOLERANCE)
         {
             float remainder = Mathf.Max(-NewDistance);
+            TrackClass movementTrack = LeadOccupiedTrack;
+            float movementStartDistance = LeadDistanceFromStart;
 
             LeadDistanceFromStart = 0f;
             LeadingCar.transform.position = LeadOccupiedTrack.GetPosAtDistance(LeadDistanceFromStart, out _);
+            RecordMovement(movementTrack, movementStartDistance, LeadDistanceFromStart);
 
             OnNextNodeReached(remainder);
+            NotifyMovement();
             return;
         }
 
@@ -288,30 +439,24 @@ private void MoveLeadingUnit()
         LeadDistanceFromStart = NewDistance;
         LeadingCar.transform.position = LeadOccupiedTrack.GetPosAtDistance(LeadDistanceFromStart, out _);
         LeadOccupiedTrack.VisualScript.UpdateColours();
+        RecordMovement(LeadOccupiedTrack, prevDistance, LeadDistanceFromStart);
 
-        OnMovement?.Invoke(LeadOccupiedTrack, prevDistance, LeadDistanceFromStart);
+        NotifyMovement();
 
     }
 
 private void OnNextNodeReached(float remainder)
     {
         NodeClass reachedNode = null;
-        bool hasRev = false;
 
         if (TrainDirection == Direction.REVERSE)
             {
                 reachedNode = LeadOccupiedTrack.StartNode;
-
-                if (reachedNode != null && reachedNode.Type == NodeClass.NodeType.POINT_IN)
-                    hasRev = true;
             }
 
         else
         {
             reachedNode = LeadOccupiedTrack.EndNode;
-            
-            if (reachedNode != null && reachedNode.Type == NodeClass.NodeType.POINT_OUT)
-                hasRev = true;
         }
         if (reachedNode == null)
         {
@@ -338,40 +483,46 @@ private void OnNextNodeReached(float remainder)
         NodeClass.PointState checkAgainst;
 
         if (reachedNode.NodeMOO == NodeClass.NodusOperandi.TRAIN_SET_POINT)
-            {   
-                checkAgainst = ExpectedPointState;
-                if (reachedNode.SetPointState(ExpectedPointState))
+        {
+            checkAgainst = ExpectedPointState;
+            if (reachedNode.SetPointState(ExpectedPointState))
             {
-                foreach (TrackClass track in reachedNode.ConnectedTracks)
+                IReadOnlyList<TrackClass> connectedTracks = reachedNode.ConnectedTracks;
+                if (connectedTracks == null)
                 {
-                    track.VisualScript.UpdateColours();
+                    Debug.LogError($"Node {reachedNode.name} has no connected-track list.", reachedNode);
+                }
+                else
+                {
+                    foreach (TrackClass track in connectedTracks)
+                    {
+                        if (track == null)
+                        {
+                            Debug.LogError($"Node {reachedNode.name} has a null connected track.", reachedNode);
+                            continue;
+                        }
+
+                        if (track.VisualScript == null)
+                        {
+                            Debug.LogError($"Track {track.name} has no TrackVisuals component assigned.", track);
+                            continue;
+                        }
+
+                        track.VisualScript.UpdateColours();
+                    }
                 }
             }
-            }      
+        }
         else
             checkAgainst = reachedNode.NodeState;
-        
-        if (!hasRev || checkAgainst == NodeClass.PointState.NORMAL_LOCKED || checkAgainst == NodeClass.PointState.NORMAL_UNLOCKED)
-        {
-            nextTrack = nextSections[0];
-        }
-        else if (checkAgainst == NodeClass.PointState.REVERSE_LOCKED || checkAgainst == NodeClass.PointState.REVERSE_UNLOCKED)
-        {
-            if (nextSections.Count >= 2)
-            {
-                nextTrack = nextSections[1];
-            }
-            else
-            {
-                Debug.Log("Reverse route unavailable");
-                foreach(TrackClass item in nextSections)
-                {
-                    print ($"{item.name} available");
-                }
-                DistanceLeft = 0;
-                return;
-            }
-        }
+
+        bool useReverseRoute =
+            checkAgainst == NodeClass.PointState.REVERSE_LOCKED ||
+            checkAgainst == NodeClass.PointState.REVERSE_UNLOCKED;
+
+        nextTrack = useReverseRoute && nextSections.Count >= 2
+            ? nextSections[1]
+            : nextSections[0];
         if (nextTrack == null)
         {
             DistanceLeft = 0;
@@ -386,83 +537,230 @@ private void EnterNextSection(TrackClass nextTrack, NodeClass entryNode, float r
         _leadOccupiedTrack = nextTrack;
         LastLeadOccupiedTrack.VisualScript.UpdateColours();
         LeadOccupiedTrack.VisualScript.UpdateColours();
-
+        float entryDistance;
         if (entryNode == nextTrack.StartNode)
         {
             _trainDirection = Direction.FORWARDS;
+            entryDistance = 0f;
             _leadDistanceFromStart = remainder;
         }
         else if (entryNode == nextTrack.EndNode)
         {
             _trainDirection = Direction.REVERSE;
+            entryDistance = nextTrack.SectionLength;
             _leadDistanceFromStart = nextTrack.SectionLength - remainder;
         } 
+        else
+        {
+            Debug.LogError($"Entry node {entryNode.name} is not connected to track {nextTrack.name}.", this);
+            return;
+        }
 
         LeadingCar.transform.position = LeadOccupiedTrack.GetPosAtDistance(LeadDistanceFromStart, out _);
+        RecordMovement(LeadOccupiedTrack, entryDistance, LeadDistanceFromStart);
 
     }
-void SpeedSet()
-{}
+private void SpeedSet()
+    {
+        if (Speed > 0.5f && DistanceLeft <= 8)
+            Speed -= 0.01f;
+        else if (Speed < 3 && DistanceLeft >5)
+            Speed += 0.01f;
+
+        Speed = Mathf.Clamp(Speed, 0.5f, 3f);
+    }
 void RecordMovement(TrackClass Track, float StartDistance, float EndDistance)
     {
+        if (Track == null)
+        {
+            Debug.LogError("Cannot record movement on a null track.", this);
+            return;
+        }
+
+        if (Mathf.Abs(EndDistance - StartDistance) <= DISTANCE_TOLERANCE)
+            return;
+
         _movementsList.Add(new MovementRecord
         {
            track = Track,
            startDistance = StartDistance,
            endDistance = EndDistance 
         });
-        Debug.Log($"Movement recorded: {_movementsList[^1]}");
-    
+        TrimMovementHistory();
     }
+public bool SeedInitialMovementHistory()
+{
+    if (LeadOccupiedTrack == null || Consist.Count == 0)
+    {
+        Debug.LogError("Cannot seed movement history without a track and consist.", this);
+        return false;
+    }
+
+    float spacing = CAR_LENGTH + COUPLER_SIZE;
+    float tailToLeadDistance = (Consist.Count - 1) * spacing;
+    float direction = TrainDirection == Direction.FORWARDS ? 1f : -1f;
+    float tailDistance = LeadDistanceFromStart - direction * tailToLeadDistance;
+
+    if (tailDistance < 0f || tailDistance > LeadOccupiedTrack.SectionLength)
+    {
+        Debug.LogError(
+            "The initial consist extends beyond this track; seed history across its track sections.",
+            this);
+        return false;
+    }
+
+    _movementsList.Clear();
+
+    if (tailToLeadDistance > DISTANCE_TOLERANCE)
+        RecordMovement(LeadOccupiedTrack, tailDistance, LeadDistanceFromStart);
+
+    NotifyMovement();
+    return true;
+}
 public bool GetPosBehind(float DistanceBehind, out TrackClass Track, out float DistanceFromTrackStart)
     {
-        float remainingDistance = 0;
-        float distanceTravelled = 0;
-        MovementRecord prevRecord = null;
-        MovementRecord latestRecord = null;
-        int direction;
+        return TryGetPosBehind(DistanceBehind, out Track, out DistanceFromTrackStart, out _);
+    }
+private bool TryGetPosBehind(
+    float distanceBehind,
+    out TrackClass track,
+    out float distanceFromTrackStart,
+    out int historyIndex)
+    {
+        track = null;
+        distanceFromTrackStart = 0f;
+        historyIndex = -1;
 
-        if (_movementsList == null || _movementsList.Count == 0)
+        if (distanceBehind < -DISTANCE_TOLERANCE)
         {
-            Track = null;
-            DistanceFromTrackStart = 0;
+            Debug.LogError("Distance behind cannot be negative.", this);
             return false;
         }
 
-        for (int i = _movementsList.Count; i < _movementsList.Count; i--)
+        if (distanceBehind <= DISTANCE_TOLERANCE)
         {
-            if (latestRecord != null)
-                prevRecord = latestRecord;
-            latestRecord = _movementsList[i];
-
-            distanceTravelled = _movementsList[i].startDistance - _movementsList[i].endDistance;
-            remainingDistance += Mathf.Abs(distanceTravelled);
-            if (remainingDistance >= DistanceBehind)
-                break;
-
+            track = LeadOccupiedTrack;
+            distanceFromTrackStart = LeadDistanceFromStart;
+            historyIndex = _movementsList.Count - 1;
+            return track != null;
         }
-        Track = latestRecord.track;
-        if (distanceTravelled < 0)
-            direction = 1;
-        else
-            direction = -1;
-        Track = latestRecord.track;
-        DistanceFromTrackStart = latestRecord.endDistance - (remainingDistance * direction);
-        
-        if (_movementsList.Count > Consist.Count)
+
+        float remainingDistance = distanceBehind;
+        for (int i = _movementsList.Count - 1; i >= 0; i--)
         {
-            _movementsList.RemoveRange(0,_movementsList.Count - Consist.Count);
+            MovementRecord record = _movementsList[i];
+            float segmentLength = Mathf.Abs(record.endDistance - record.startDistance);
+            if (segmentLength <= DISTANCE_TOLERANCE)
+                continue;
+
+            if (remainingDistance <= segmentLength + DISTANCE_TOLERANCE)
+            {
+                if (record.track == null)
+                    return false;
+
+                float direction = Mathf.Sign(record.endDistance - record.startDistance);
+                track = record.track;
+                distanceFromTrackStart = Mathf.Clamp(
+                    record.endDistance - direction * remainingDistance,
+                    0f,
+                    record.track.SectionLength);
+                historyIndex = i;
+                return true;
+            }
+
+            remainingDistance -= segmentLength;
         }
-        
-        if (Track != null)
-            return true;
-        else return false;
-                
+
+        return false;
     }
-void DisseminateMovement()
+private void CopyMovementHistoryTo(TrainClass destination, int lastRecordIndex, float finalDistance)
     {
-    }
+        destination._movementsList.Clear();
+        for (int i = 0; i <= lastRecordIndex; i++)
+        {
+            MovementRecord record = _movementsList[i];
+            destination._movementsList.Add(new MovementRecord
+            {
+                track = record.track,
+                startDistance = record.startDistance,
+                endDistance = record.endDistance
+            });
+        }
 
+        if (destination._movementsList.Count > 0)
+            destination._movementsList[^1].endDistance = finalDistance;
+    }
+private void TruncateMovementHistoryAt(int lastRecordIndex, float finalDistance)
+    {
+        if (lastRecordIndex < 0)
+        {
+            _movementsList.Clear();
+            return;
+        }
+
+        int firstRemovedIndex = lastRecordIndex + 1;
+        if (firstRemovedIndex < _movementsList.Count)
+            _movementsList.RemoveRange(firstRemovedIndex, _movementsList.Count - firstRemovedIndex);
+
+        _movementsList[lastRecordIndex].endDistance = finalDistance;
+    }
+private void TrimMovementHistory()
+    {
+        if (Consist.Count == 0)
+            return;
+
+        float maxHistoryDistance = Consist.Count * (CAR_LENGTH + COUPLER_SIZE);
+        float retainedDistance = 0f;
+        int firstRetainedIndex = _movementsList.Count - 1;
+
+        for (int i = firstRetainedIndex; i >= 0; i--)
+        {
+            MovementRecord record = _movementsList[i];
+            retainedDistance += Mathf.Abs(record.endDistance - record.startDistance);
+            firstRetainedIndex = i;
+            if (retainedDistance >= maxHistoryDistance)
+                break;
+        }
+
+        if (firstRetainedIndex > 0)
+            _movementsList.RemoveRange(0, firstRetainedIndex);
+    }
+private void RefreshConsistCarLinks()
+    {
+        foreach (CarClass car in _consist)
+        {
+            if (car == null)
+            {
+                Debug.LogError("Train consist contains a null car.", this);
+                continue;
+            }
+
+            car.SetParentTrain(this);
+        }
+    }
+private void NotifyMovement()
+    {
+        OnMovement?.Invoke(this);
+        RefreshTrailingOccupiedTracks();
+    }
+private void RefreshTrailingOccupiedTracks()
+    {
+        if (_trailingOccupiedTracks == null)
+            _trailingOccupiedTracks = new List<TrackClass>();
+        else
+            _trailingOccupiedTracks.Clear();
+
+        CarClass leadingCar = LeadingCar;
+        foreach (CarClass car in _consist)
+        {
+            if (car == null || car == leadingCar || car.CarOccupiedTrack == null ||
+                car.CarOccupiedTrack == LeadOccupiedTrack)
+                continue;
+
+            if (!_trailingOccupiedTracks.Contains(car.CarOccupiedTrack))
+                _trailingOccupiedTracks.Add(car.CarOccupiedTrack);
+        }
+    }
 void OnTrackAskforOccupants(TrackClass track, TrackClass.ListTarget target)
     {
         if (track != null && target ==  TrackClass.ListTarget.TrainsOnTrack)
@@ -478,8 +776,43 @@ void OnTrackAskforOccupants(TrackClass track, TrackClass.ListTarget target)
         }
     }
 
+public virtual void SetExpectedPointState(NodeClass.PointState state)
+    {
+        _expectedPointState = state;
+    }
+public virtual bool GetIndexInConsist(CarClass Car, out int index)
+    {
+        index = 0;
+        if (Car == null)
+            return false;
+
+        for (int i = 0; i < Consist.Count; i++)
+        {
+            if (Consist[i] == Car)
+            {
+                index = i;
+                return true;
+            }
+        }
+        return false;
+    }
 // LifeCycle
 
+protected virtual void Awake()
+    {
+        if (Consist.Count > 0 && LeadingCar == null)
+        {
+            Debug.LogError($"Train {name} has cars but no leading car.", this);
+            return;
+        }
+
+        RefreshConsistCarLinks();
+    }
+protected virtual void Update()
+    {
+        if (DistanceLeft > DISTANCE_TOLERANCE)
+            MoveLeadingUnit();
+    }
 void OnEnable()
     {
         TrackClass.WhoOnTrack += OnTrackAskforOccupants;

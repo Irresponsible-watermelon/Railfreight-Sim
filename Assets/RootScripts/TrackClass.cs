@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
 using System;
-using Unity.VisualScripting;
+using System.Drawing;
 
 [ExecuteAlways]
 public abstract class TrackClass : MonoBehaviour
@@ -30,10 +30,11 @@ public abstract class TrackClass : MonoBehaviour
     }
 // Events
 public static event Action<TrackClass, ListTarget> WhoOnTrack;
-
+public static event Action<TrackClass, float> TrackClicked;
 // Consts
 private const float DISTANCE_TOLERANCE = 0.0001f;
 private const float COLLISION_TOLERANCE = 0.001f;
+private const float TIP_MARGIN = 1f;
 
 // Stuff that gets set in inspector
 public NodeClass StartNode;
@@ -46,6 +47,7 @@ public NodeClass.TrackRelationshipToNode relToEndNode;
 [SerializeField] private bool hasPathPoints;
 [SerializeField] private GameObject pathPointContainer;
 [SerializeField] private TrackVisuals visualScript;
+[SerializeField] private EdgeCollider2D collider;
 
 // Public statics
 public bool HasPathPoints => hasPathPoints;
@@ -53,6 +55,7 @@ public TrackDirection Direction => direction;
 public float SectionLength => sectionLength;
 public List<float> SegmentLengths => segmentLengths;
 public TrackVisuals VisualScript => visualScript;
+public EdgeCollider2D Collider => collider;
 
 // Public variables
 public bool hasRouteSet;
@@ -92,7 +95,15 @@ protected virtual void OnDisable()
 private void Start()
 {
     // Mainly for debug
-    Debug.Log($"Section: {this.name}, Start Node: {StartNode.name}, End Node: {EndNode.name}, Path points: {PathPoints.Count}, Vector points: {VectorPoints.Count}");
+    try
+    {
+        Debug.Log($"Section: {this.name}, Start Node: {StartNode.name}, End Node: {EndNode.name}, Path points: {PathPoints.Count}, Vector points: {VectorPoints.Count}");
+    }
+    catch (NullReferenceException ex)
+        {
+            Debug.Log(ex);
+        }
+
 }
 
 // Vectors handling
@@ -117,6 +128,102 @@ public virtual void SetPoints()
         VectorPoints.AddRange(PathPoints);
         if(EndNode != null)
             VectorPoints.Add(EndNode.transform);
+        
+        if (Collider == null)
+        {
+            Debug.LogError("Track has no EdgeCollider2D assigned.", this);
+            return;
+        }
+
+        if (VectorPoints == null || VectorPoints.Count < 2)
+        {
+            Collider.enabled = false;
+            return;
+        }
+
+        List<Vector2> points = new();
+        foreach (Transform thing in VectorPoints)
+        {
+            points.Add(thing.position);
+        }
+
+        float totalLength = 0f;
+        for (int i = 0; i < points.Count - 1; i++)
+            totalLength += Vector2.Distance(points[i], points[i + 1]);
+
+        if (totalLength <= 2f * TIP_MARGIN)
+        {
+            Collider.enabled = false;
+            return;
+        }
+
+        float distanceFromStart = 0f;
+        for (int i = 0; i < points.Count - 1; i++)
+        {
+            float segmentLength = Vector2.Distance(points[i], points[i + 1]);
+            if (segmentLength <= Mathf.Epsilon)
+                continue;
+
+            float nextDistance = distanceFromStart + segmentLength;
+            if (nextDistance >= TIP_MARGIN)
+            {
+                float t = (TIP_MARGIN - distanceFromStart) / segmentLength;
+
+                if (t >= 1f)
+                {
+                    points.RemoveRange(0, i + 1);
+                }
+                else
+                {
+                    points[i] = Vector2.Lerp(points[i], points[i + 1], t);
+                    if (i > 0)
+                        points.RemoveRange(0, i);
+                }
+
+                break;
+            }
+
+            distanceFromStart = nextDistance;
+        }
+
+        float distanceFromEnd = 0f;
+        for (int i = points.Count - 1; i > 0; i--)
+        {
+            float segmentLength = Vector2.Distance(points[i], points[i - 1]);
+            if (segmentLength <= Mathf.Epsilon)
+                continue;
+
+            float nextDistance = distanceFromEnd + segmentLength;
+            if (nextDistance >= TIP_MARGIN)
+            {
+                float t = (TIP_MARGIN - distanceFromEnd) / segmentLength;
+
+                if (t >= 1f)
+                {
+                    points.RemoveRange(i, points.Count - i);
+                }
+                else
+                {
+                    points[i] = Vector2.Lerp(points[i], points[i - 1], t);
+                    int firstPointAfterTrim = i + 1;
+                    if (firstPointAfterTrim < points.Count)
+                        points.RemoveRange(firstPointAfterTrim, points.Count - firstPointAfterTrim);
+                }
+
+                break;
+            }
+
+            distanceFromEnd = nextDistance;
+        }
+
+        if (!Collider.SetPoints(points))
+        {
+            Collider.enabled = false;
+            Debug.LogError("Failed to set track collider points.", this);
+            return;
+        }
+
+        Collider.enabled = true;
     }
 private void SortPoints(List<Transform> list,TrackDirection direction)
     {
@@ -266,7 +373,7 @@ private void OnDrawGizmos()
     {
         if (VectorPoints != null)
         {
-            Gizmos.color = Color.white;
+            Gizmos.color = UnityEngine.Color.white;
 
             for (int i = 0; i < VectorPoints.Count - 1; i++)
             {
@@ -282,7 +389,7 @@ private void OnDrawGizmos()
 
         if (PathPoints != null)
         {
-            Gizmos.color = Color.purple;
+            Gizmos.color = UnityEngine.Color.purple;
 
             foreach (Transform point in PathPoints)
             {
@@ -298,7 +405,7 @@ private void OnDrawGizmos()
 
         if (StartNode != null)
         {
-            Gizmos.color = Color.orange;
+            Gizmos.color = UnityEngine.Color.orange;
 
             Gizmos.DrawSphere(
                 StartNode.NodePosition,
@@ -308,7 +415,7 @@ private void OnDrawGizmos()
 
         if (EndNode != null)
         {
-            Gizmos.color = Color.red;
+            Gizmos.color = UnityEngine.Color.red;
 
             Gizmos.DrawSphere(
                 EndNode.NodePosition,
@@ -317,4 +424,77 @@ private void OnDrawGizmos()
         }
     }
 
+private void OnMouseDown()
+    {
+        if (TrainsOnTrack.Count < 1 || !GetMousePos(out Vector3 mousePos) || !WorldToTrack(mousePos, out float distance, out Vector3 point))
+            return;
+        else TrackClicked?.Invoke(this, distance);
+    }
+private bool GetMousePos(out Vector3 pos)
+    {
+        var output = false;
+        pos = Vector3.zero;
+        if (Camera.main == null)
+        {
+            Debug.LogError("No Main cam set");
+        }
+
+        Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+        Vector3 planePoint;
+        if (VectorPoints.Count > 0)
+        {
+            planePoint = VectorPoints[0].position;
+        }
+        else
+        {
+            planePoint = transform.position;
+        }
+
+        Plane trackPlane = new Plane(Vector3.forward, planePoint);
+        if (trackPlane.Raycast(ray, out float distance))
+        {
+            pos = ray.GetPoint(distance);
+            Debug.Log($"Click occured @ {pos}");
+            output = true;
+        }
+        return output;
+    }
+private bool WorldToTrack(Vector3 worldPos, out float distance, out Vector3 closestPoint)
+    {
+        var success = false;
+        distance = 0;
+        closestPoint = Vector3.zero;
+
+        if (VectorPoints == null || VectorPoints.Count < 2)
+            return success;
+
+        var bestSquareDistance = Mathf.Infinity;
+        var distanceBeforeSegment = 0f;
+
+        for (int i = 0; i < VectorPoints.Count - 1; i++)
+        {
+            var a = VectorPoints[i].position;
+            var b = VectorPoints[i + 1].position;
+            var segment = b - a;
+        
+            var lengthSquared = segment.sqrMagnitude;
+
+            if (lengthSquared <=  Mathf.Epsilon)
+                continue;
+            
+            var t = Mathf.Clamp01(Vector3.Dot(worldPos - a, segment) / lengthSquared);
+            var candidate = a + t * segment;
+            var squareDistance = (worldPos - candidate).sqrMagnitude;
+
+            if (squareDistance < bestSquareDistance)
+            {
+                bestSquareDistance = squareDistance;
+                closestPoint = candidate;
+                distance = distanceBeforeSegment + t * SegmentLengths[i];
+                success = true;
+            }
+            distanceBeforeSegment += SegmentLengths[i];
+        }
+        return success;
+    }
 }

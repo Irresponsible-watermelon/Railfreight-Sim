@@ -40,8 +40,10 @@ private Vector3 EndTipEnd;
 // Colours
 private Color TrackOccupiedCol = new Color(0.129f, 0.129f, 0.129f, 1.000f);
 private Color PathSetCol = new Color(1f, 1f, 1f);
-private Color PointSetCol = new Color(0.000f, 1.000f, 0.451f, 1.000f);
-private Color PointUnsetCol = new Color(0.533f, 0.055f, 0.055f, 1.000f);
+private Color PointSetUnlockCol = new Color(0.000f, 1.000f, 0.451f, 1.000f);
+private Color PointUnsetUnlockCol = new Color(0.533f, 0.055f, 0.055f, 1.000f);
+private Color PointSetLockCol = new Color(0.000f, 0.533f, 1.000f, 1.000f);
+private Color PointUnsetLockCol = new Color ( 0.4f, 0.4f, 0.4f);
 private Color BedCol = new Color(0.3f, 0.3f, 0.3f);
 private Color TrackVoidCol =new Color(0.4f, 0.4f, 0.4f);
 private Color TrackUseCol;
@@ -66,7 +68,7 @@ public void UpdateTrackVisuals()
 
         BedRenderer.startColor = BedRenderer.endColor = BedCol;
         var renderers = new List<LineRenderer> {LeftRailStartRenderer, RightRailStartRenderer, LeftRailEndRenderer, RightRailEndRenderer};
-        SetRendererColor(PointUnsetCol, renderers);
+        SetRendererColor(PointUnsetUnlockCol, renderers);
 
         StartTipEnd = ParentTrack.GetPosAtDistance(TIP_LENGTH, out _);
         EndTipEnd = ParentTrack.GetPosAtDistance(ParentTrack.SectionLength - TIP_LENGTH, out _);
@@ -272,16 +274,16 @@ void SetNodeCol(NodeClass node)
                     switch (node.NodeState)
                     {
                         case NodeClass.PointState.NORMAL_LOCKED:
-                            SetTipColour(PointSetCol, node);
+                            SetTipColour(PointSetLockCol, node);
                             break;
                         case NodeClass.PointState.NORMAL_UNLOCKED:
-                            SetTipColour(TrackUseCol, node);
+                            SetTipColour(PointSetUnlockCol, node);
                             break;
                         case NodeClass.PointState.REVERSE_LOCKED:
-                            SetTipColour(PointSetCol, node);
+                            SetTipColour(PointSetLockCol, node);
                             break;
                         case NodeClass.PointState.REVERSE_UNLOCKED:
-                            SetTipColour(TrackUseCol, node);
+                            SetTipColour(PointSetUnlockCol, node);
                             break;
                     }
                     SetTipOrderinLayer(true, true);
@@ -291,19 +293,19 @@ void SetNodeCol(NodeClass node)
                     switch (node.NodeState)
                     {
                         case NodeClass.PointState.NORMAL_LOCKED:
-                            SetTipColour(PointSetCol, node);
+                            SetTipColour(PointSetLockCol, node);
                             SetTipOrderinLayer(false, true);
                             break;
                         case NodeClass.PointState.NORMAL_UNLOCKED:
-                            SetTipColour(TrackUseCol, node);
+                            SetTipColour(PointSetUnlockCol, node);
                             SetTipOrderinLayer(false, true);
                             break;
                         case NodeClass.PointState.REVERSE_LOCKED:
-                            SetTipColour(PointUnsetCol, node);
+                            SetTipColour(PointUnsetLockCol, node);
                             SetTipOrderinLayer(false, false);
                             break;
                         case NodeClass.PointState.REVERSE_UNLOCKED:
-                            SetTipColour(TrackVoidCol, node);
+                            SetTipColour(PointUnsetUnlockCol, node);
                             SetTipOrderinLayer(false, false);
                             break;
                     }
@@ -313,19 +315,19 @@ void SetNodeCol(NodeClass node)
                     switch (node.NodeState)
                     {
                         case NodeClass.PointState.NORMAL_LOCKED:
-                            SetTipColour(PointUnsetCol, node);
+                            SetTipColour(PointUnsetLockCol, node);
                             SetTipOrderinLayer(false, false);
                             break;
                         case NodeClass.PointState.NORMAL_UNLOCKED:
-                            SetTipColour(TrackVoidCol, node);
+                            SetTipColour(PointUnsetUnlockCol, node);
                             SetTipOrderinLayer(false, false);
                             break;
                         case NodeClass.PointState.REVERSE_LOCKED:
-                            SetTipColour(PointSetCol, node);
+                            SetTipColour(PointSetLockCol, node);
                             SetTipOrderinLayer(false, true);
                             break;
                         case NodeClass.PointState.REVERSE_UNLOCKED:
-                            SetTipColour(TrackUseCol, node);
+                            SetTipColour(PointSetUnlockCol, node);
                             SetTipOrderinLayer(false, true);
                             break;
                     }
@@ -338,19 +340,19 @@ void SetNodeCol(NodeClass node)
                     switch (node.NodeState)
                     {
                         case NodeClass.PointState.NORMAL_LOCKED:
-                            SetTipColour(PointSetCol, node);
+                            SetTipColour(PointSetLockCol, node);
                             SetTipOrderinLayer(true, true);
                             break;
                         case NodeClass.PointState.NORMAL_UNLOCKED:
-                            SetTipColour(TrackUseCol, node);
+                            SetTipColour(PointSetUnlockCol, node);
                             SetTipOrderinLayer(true, true);
                             break;
                         case NodeClass.PointState.REVERSE_LOCKED:
-                            SetTipColour(PointUnsetCol, node);
+                            SetTipColour(PointUnsetLockCol, node);
                             SetTipOrderinLayer(true, false);
                             break;
                         case NodeClass.PointState.REVERSE_UNLOCKED:
-                            SetTipColour(TrackVoidCol, node);
+                            SetTipColour(PointUnsetUnlockCol, node);
                             SetTipOrderinLayer(true, false);
                             break;
                     }
@@ -360,19 +362,19 @@ void SetNodeCol(NodeClass node)
                     switch (node.NodeState)
                     {
                         case NodeClass.PointState.NORMAL_LOCKED:
-                            SetTipColour(PointUnsetCol, node);
+                            SetTipColour(PointUnsetLockCol, node);
                             SetTipOrderinLayer(true, false);
                             break;
                         case NodeClass.PointState.NORMAL_UNLOCKED:
-                            SetTipColour(TrackVoidCol, node);
+                            SetTipColour(PointUnsetUnlockCol, node);
                             SetTipOrderinLayer(true, false);
                             break;
                         case NodeClass.PointState.REVERSE_LOCKED:
-                            SetTipColour(PointSetCol, node);
+                            SetTipColour(PointSetLockCol, node);
                             SetTipOrderinLayer(true, true);
                             break;
                         case NodeClass.PointState.REVERSE_UNLOCKED:
-                            SetTipColour(TrackUseCol, node);
+                            SetTipColour(PointSetUnlockCol, node);
                             SetTipOrderinLayer(true, true);
                             break;
                     }
@@ -382,16 +384,16 @@ void SetNodeCol(NodeClass node)
                     switch (node.NodeState)
                     {
                         case NodeClass.PointState.NORMAL_LOCKED:
-                            SetTipColour(PointSetCol, node);
+                            SetTipColour(PointSetLockCol, node);
                             break;
                         case NodeClass.PointState.NORMAL_UNLOCKED:
-                            SetTipColour(TrackUseCol, node);
+                            SetTipColour(PointSetUnlockCol, node);
                             break;
                         case NodeClass.PointState.REVERSE_LOCKED:
-                            SetTipColour(PointSetCol, node);
+                            SetTipColour(PointSetLockCol, node);
                             break;
                         case NodeClass.PointState.REVERSE_UNLOCKED:
-                            SetTipColour(TrackUseCol, node);
+                            SetTipColour(PointSetUnlockCol, node);
                             break;
                     }
                     SetTipOrderinLayer(false, true);

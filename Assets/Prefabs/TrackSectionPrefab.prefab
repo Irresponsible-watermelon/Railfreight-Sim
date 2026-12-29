@@ -215,6 +215,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2469829131260482483}
   - component: {fileID: 8367438477472533909}
+  - component: {fileID: 2839353733392106175}
   m_Layer: 0
   m_Name: TrackSectionPrefab
   m_TagString: Untagged
@@ -260,9 +261,55 @@ MonoBehaviour:
   hasPathPoints: 0
   pathPointContainer: {fileID: 8350838441900879150}
   visualScript: {fileID: 1265030239591449000}
+  collider: {fileID: 2839353733392106175}
   hasRouteSet: 0
-  VehicleList: []
+  CarsOnTrackList: []
+  LeadUnitsOnTrack: []
+  TrainsOnTrack: []
   VectorPoints: []
+--- !u!68 &2839353733392106175
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1280395419316100058}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0.5
+  m_Points:
+  - {x: -0.5, y: 0}
+  - {x: 0.5, y: 0}
+  m_AdjacentStartPoint: {x: 0, y: 0}
+  m_AdjacentEndPoint: {x: 0, y: 0}
+  m_UseAdjacentStartPoint: 0
+  m_UseAdjacentEndPoint: 0
 --- !u!1 &1506038380839568003
 GameObject:
   m_ObjectHideFlags: 0

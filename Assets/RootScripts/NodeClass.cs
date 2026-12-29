@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System;
 public class NodeClass : MonoBehaviour
 {
     // Node property enums
@@ -38,6 +39,7 @@ public class NodeClass : MonoBehaviour
 [SerializeField] private NodeType type;
 [SerializeField] private NodusOperandi nodusOperandi;
 [SerializeField] private PointState _pointState;
+[SerializeField] private BoxCollider2D collider;
 
 // Private fields
 private TrackClass _inMain;
@@ -50,6 +52,8 @@ public NodusOperandi NodeMOO => nodusOperandi;
 public PointState NodeState => _pointState; 
 public IReadOnlyList<TrackClass> ConnectedTracks => connectedTracks;
 public NodeType Type => type;
+public static event Action<NodeClass> NodeClickedForRoute;
+public static int NodeClickedSubscriptionCount => NodeClickedForRoute?. GetInvocationList().Length ?? 0;
 
 public TrackClass InMain => _inMain;
 public TrackClass InMerge => _inMerge;
@@ -133,6 +137,38 @@ public bool SetPointState(PointState newState)
             return false;
         
         _pointState = newState;
+
+        return true;
+    }
+public bool SetNodePointState(PointState newState)
+    {
+        if (nodusOperandi != NodusOperandi.NODE_SET_POINT || Type == NodeType.FLAT_CROSS)
+            return false;
+
+        _pointState = newState;
+
+        if (connectedTracks == null)
+        {
+            Debug.LogError($"Node {name} has no connected-track list.", this);
+            return true;
+        }
+
+        foreach (TrackClass track in connectedTracks)
+        {
+            if (track == null)
+            {
+                Debug.LogError($"Node {name} has a null connected track.", this);
+                continue;
+            }
+
+            if (track.VisualScript == null)
+            {
+                Debug.LogError($"Track {track.name} has no TrackVisuals component assigned.", track);
+                continue;
+            }
+
+            track.VisualScript.UpdateColours();
+        }
 
         return true;
     }
@@ -235,4 +271,96 @@ private bool IsTrackSectionsUnique()
         return output;
     }
 
+public List<PointState> GetStateNeededForConnection (TrackClass TrackIn, TrackClass TrackOut)
+    {
+        List<PointState> output = new();
+
+        var normal = new List<PointState>
+        {
+            PointState.NORMAL_LOCKED,
+            PointState.NORMAL_UNLOCKED,
+        };
+        var reverse = new List<PointState>
+        {
+            PointState.REVERSE_LOCKED,
+            PointState.REVERSE_UNLOCKED,
+        };
+        var any = new List<PointState>();
+        any.AddRange(normal);
+        any.AddRange(reverse);
+
+
+
+        if (Type == NodeType.POINT_IN)
+        {
+            if (TrackIn == InMain)
+            {
+                output = normal;
+            }
+            else if (TrackIn == InMerge)
+            {
+                output = reverse;
+            }
+            else if (TrackIn == OutMain && TrackOut == InMain)
+            {
+                output = normal;
+            }
+            else if (TrackIn == OutMain && TrackOut == InMerge)
+            {
+                output = reverse;
+            }
+        }
+        else if (Type == NodeType.POINT_OUT)
+        {
+            if (TrackIn == InMain && TrackOut == OutMain)
+            {
+                output = normal;
+            }
+            else if (TrackIn == InMain && TrackOut == OutDiverge)
+            {
+                output = reverse;
+            }
+            else if (TrackIn == OutMain)
+            {
+                output = normal;
+            }
+            else if (TrackIn == OutDiverge)
+            {
+                output = reverse;
+            }
+            else if (Type == NodeType.FLAT_CROSS || Type == NodeType.SEC_DIV || Type == NodeType.BUFFER || Type == NodeType.LINE_PORTAL)
+            {
+                output.Add(PointState.NORMAL_LOCKED);
+            }
+            
+
+        }
+        return output;
+    }
+    void OnMouseDown()
+    {
+        if (NodeClickedSubscriptionCount > 0)
+        {
+            NodeClickedForRoute?.Invoke(this);
+            Debug.Log($"{name} clicked as rotute dest");
+        }
+        else
+        {
+            Debug.Log($"{name} clicked to switch point");
+            switch (NodeState)
+            {
+                case PointState.NORMAL_LOCKED:
+                    break;
+                case PointState.REVERSE_LOCKED:
+                    break;
+                case PointState.NORMAL_UNLOCKED:
+                    SetNodePointState(PointState.REVERSE_UNLOCKED);
+                    break;
+                case PointState.REVERSE_UNLOCKED:
+                    SetNodePointState(PointState.NORMAL_UNLOCKED);
+                    break;
+            } 
+        }
+    
+    }
 }
