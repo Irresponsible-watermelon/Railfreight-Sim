@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
+using Unity.InferenceEngine.Tokenization.Parsers.HuggingFace;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -9,16 +11,19 @@ public class Route
     public enum Direction
     {
         FORWARDS,
-        REVERSE
+        REVERSE,
+    
     }
     public List<NodeClass> checkedNodes = new();
     public Direction direction;
-    public List<TrackClass> viaTracks = new(); // 0 index = Start, ^1 index = end
+    public List<TrackClass> viaTracks = new();
     public List<NodeClass> viaNodes = new();
     public int flag = 0;
     public bool isValid = false;
     public TrackClass startTrack;
     public TrackClass endTrack;
+    public NodeClass startNode;
+    public NodeClass endNode = null;
     public float initialDistanceAlongTrack;
     public float endDistanceAlongTrack = 0;
     public float routeLength => GetRouteDistance();
@@ -48,7 +53,7 @@ public class Route
                 {
                     hits ++;
                 }
-                if (hits > 1)
+                if (hits > 0)
                 {
                     hasDupes = true;
                     return hasDupes;
@@ -65,8 +70,7 @@ public class Route
             output += startTrack.SectionLength - initialDistanceAlongTrack;
             foreach(TrackClass track in viaTracks)
             {
-                if (track != endTrack)
-                    output += track.SectionLength;
+                output += track.SectionLength;
             }
             if (isValid)
             {
@@ -216,7 +220,6 @@ public class CarClass : MonoBehaviour
             _parentTrain.OnMovement -= OnMovementOrder;
 
         _isSubscribedToMovement = false;
-        collider = null;
     }
     private float CalculateOffset()
     {
@@ -271,75 +274,214 @@ public class CarClass : MonoBehaviour
     void FindRouteToTrackPoint(TrackClass track, float distanceAlongTrack)
     {
         TrackClass TargetTrack = track;
+        List<Route> routesFound = new();
+        Route seedRoute;
+        Route UseRoute;
+        bool hasRouteBeenFound = false;
         if (distanceAlongTrack < 0) // reversing
         {
-            
+            seedRoute = new Route
+            {
+                direction = Route.Direction.REVERSE,
+                startTrack = CarOccupiedTrack,
+                endTrack = TargetTrack,
+                initialDistanceAlongTrack = distanceAlongTrack,
+            };
+
         }
         else // forwarding
         {
-            List<NodeClass> checkedNodes = new();
-            List<Route> goodRoutesFound = new();
-            var seedRoute = new Route
+            
+            seedRoute = new Route
             {
                 direction = Route.Direction.FORWARDS,
                 startTrack = CarOccupiedTrack,
                 endTrack = TargetTrack,
                 initialDistanceAlongTrack = distanceAlongTrack,
             };
-
-            TrackBranchRoute(ref goodRoutesFound, seedRoute, TargetTrack);
-
         };
-    }
-    void FindRouteToNode(NodeClass node)
-    {}
-    void CheckRouteAgainstPoints()
-    {}
-    void TrackBranchRoute(ref List<Route> routesFound, Route route, TrackClass TargetTrack)
-    {
-        if (route.viaTracks != null && route.viaTracks.Count > 1 && route.viaTracks[^1] == TargetTrack)
-        {
-            routesFound.Add(route);
-            route.flag = routesFound.Count + 2;
-            return;
-        }
-        if (!route.CheckForDuplicates(route.viaNodes) || !route.CheckForDuplicates(route.viaTracks))
-        {
-            route.isValid = false;
-            return;
-        }
-        
-        NodeClass progressNode = null;
-        if (route.direction == Route.Direction.FORWARDS)
-        {
-            progressNode = route.viaTracks[^1].EndNode;
-        }
-        else if (route.direction == Route.Direction.REVERSE)
-        {
-            progressNode = route.viaTracks[^1].StartNode;
-        }
-        route.viaNodes.Add(progressNode);
-        
 
-        var nextTracks = progressNode.GetNextSections(route.viaTracks[^1]);
-        var areChildrenFinished = new bool[nextTracks.Count];
+        TrackBranchRoute(ref routesFound, seedRoute, TargetTrack);
+        if (routesFound.Count > 0)
+        {
+            var threeRoutesFound = OrderRoutesByShortest(routesFound, 3);
+            var backupRoutes = new List<Route> ();
+            foreach (Route route in threeRoutesFound)
+            {
+                backupRoutes.Remove(route);
+                if (!CheckRouteAgainstPoints(route))
+                {
+                    threeRoutesFound.Remove(route);
+                }
+            }
+            if (threeRoutesFound.Count < 1)
+            {
+                foreach (Route route in backupRoutes)
+                {
+                    if (!CheckRouteAgainstPoints(route))
+                    {
+                        backupRoutes.Remove(route);
+                    }
+                }
+                if (backupRoutes.Count > 1)
+                {
+                    backupRoutes = OrderRoutesByShortest(backupRoutes);
+                }
+                else if (backupRoutes.Count > 0)
+                {
+                    UseRoute = backupRoutes[0];
+                    hasRouteBeenFound = true;
+                }
+                
+            }
+            else
+            {
+                UseRoute = threeRoutesFound[0];
+            }
+
+        }
+        if (hasRouteBeenFound)
+        {
+            // Do stuff
+        }    
+        else
+        {
+            // Do other stuff
+        }
+    
+    }
+    void FindRouteToNode(NodeClass targetNode)
+    {
+        List<Route> routesFound = new();
+        Route UseRoute;
+        bool hasRouteBeenFound = false;
+
+        var seedRouteA = new Route
+        {
+            direction = Route.Direction.FORWARDS,
+            startTrack = CarOccupiedTrack,
+            startNode = CarOccupiedTrack.StartNode,
+            initialDistanceAlongTrack = DistanceOnTrack,
+        };
+        var seedRouteB = seedRouteA.Copy();
+        seedRouteB.direction = Route.Direction.REVERSE;
+        seedRouteA.startNode = CarOccupiedTrack.EndNode;
+    }
+    void NodeBranchRoute(NodeClass targetNode, Route route, ref List<Route> routesFound)
+    {
+        if (route == null)
+            return;
+        
+        List<TrackClass> nextTracks;
+        if (route.viaNodes == null || route.viaNodes.Count < 1)
+        {
+            nextTracks = route.startNode.GetNextSections(route.startTrack);
+        }
+        else return;
+
         for (int i = 0; i < nextTracks.Count; i++)
         {
             Route newRoute = route.Copy();
             newRoute.viaTracks.Add(nextTracks[i]);
-            TrackBranchRoute(ref routesFound, newRoute, TargetTrack);
+            
+            var nextNode = nextTracks[i].GetNextNode(route.viaNodes[^1]);
+            if (nextNode != null && nextNode != newRoute.endNode)
+            {
+                route.viaNodes.Add(nextNode);
+            }  
+        };
+    }
+    bool CheckRouteAgainstPoints(Route route)
+    {
+            var stateGood = false;
+            if (!route.isValid)
+            return false;
+        
+        for (int i = 0; i < route.viaTracks.Count - 1; i++)
+        {
+            
+            var stateNeeded = route.viaNodes[i].GetStateNeededForConnection(route.viaTracks[i], route.viaTracks[i + 1]);
+            stateGood = false;
+
+            if (stateNeeded == null || stateNeeded.Count < 1)
+            {
+                return false;
+            }
+            else foreach (NodeClass.PointState state in stateNeeded)
+            {
+                if (state == route.viaNodes[i].NodeState)
+                {
+                    stateGood = true;
+                    break;
+                }
+            }
+            if (!stateGood)
+            {
+                return false;
+            }
+        }
+        return stateGood;
+    }
+    void TrackBranchRoute(ref List<Route> routesFound, Route route, TrackClass TargetTrack)
+    {
+        if (route == null)
+            return;
+        
+        NodeClass progressNode;
+        if ((progressNode = route.viaTracks[^1].GetNextNode(route.viaNodes[^1])) == null)
+            return;
+        if (progressNode.Type == NodeClass.NodeType.BUFFER)
+            return;
+        
+        route.viaNodes.Add(progressNode);
+
+        var nextTracks = progressNode.GetNextSections(route.viaTracks[^1]);
+        for (int i = 0; i < nextTracks.Count; i++)
+        {
+            Route newRoute = route.Copy();
+            newRoute.viaTracks.Add(nextTracks[i]);
+            
+            if (newRoute.CheckForDuplicates(newRoute.viaNodes) || newRoute.CheckForDuplicates(newRoute.viaNodes))
+            {
+                newRoute.isValid = false;
+                continue;    
+            }
+
+            if (nextTracks[i] != TargetTrack)
+            {
+                TrackBranchRoute(ref routesFound, newRoute, TargetTrack);
+            }
+            else
+            {
+                newRoute.flag = routesFound.Count + 1;
+                newRoute.isValid = true;
+                routesFound.Add(newRoute);
+            }
         }
 
     }
-    bool isAllState(bool checkState, bool[] checkList)
+    private List<Route> OrderRoutesByShortest(List<Route> listIn, int TruncateTo = 999)
     {
-        foreach (bool thing in checkList)
+        List<Route> output = new();
+        
+        for (int i = 0; i < Mathf.Min(listIn.Count, TruncateTo); i++)
         {
-            if (thing != checkState)
-                return false;
+            var highestInCycle = 0f;
+            int highestIndex = 0;
+            for (int l = 0; l < listIn.Count; l++)
+            {
+                if(Mathf.Abs(listIn[l].routeLength) > highestInCycle)
+                {
+                    highestIndex = l;
+                    highestInCycle = Mathf.Abs(listIn[l].routeLength);
+                }
+
+            }
+            output.Add(listIn[highestIndex]);
         }
-        return true;
+        return output;
     }
+
     void OnTrackClicked(TrackClass track, float distanceAlongTrack)
     {
         NodeClass.NodeClickedForRoute -= OnNodeClicked;

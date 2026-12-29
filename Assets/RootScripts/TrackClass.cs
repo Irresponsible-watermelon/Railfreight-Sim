@@ -2,8 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
 using System;
-using Unity.VisualScripting;
-using UnityEngine.InputSystem;
+using System.Drawing;
 
 [ExecuteAlways]
 public abstract class TrackClass : MonoBehaviour
@@ -35,6 +34,7 @@ public static event Action<TrackClass, float> TrackClicked;
 // Consts
 private const float DISTANCE_TOLERANCE = 0.0001f;
 private const float COLLISION_TOLERANCE = 0.001f;
+private const float TIP_MARGIN = 1f;
 
 // Stuff that gets set in inspector
 public NodeClass StartNode;
@@ -95,7 +95,15 @@ protected virtual void OnDisable()
 private void Start()
 {
     // Mainly for debug
-    Debug.Log($"Section: {this.name}, Start Node: {StartNode.name}, End Node: {EndNode.name}, Path points: {PathPoints.Count}, Vector points: {VectorPoints.Count}");
+    try
+    {
+        Debug.Log($"Section: {this.name}, Start Node: {StartNode.name}, End Node: {EndNode.name}, Path points: {PathPoints.Count}, Vector points: {VectorPoints.Count}");
+    }
+    catch (NullReferenceException)
+        {
+            
+        }
+
 }
 
 // Vectors handling
@@ -121,14 +129,88 @@ public virtual void SetPoints()
         if(EndNode != null)
             VectorPoints.Add(EndNode.transform);
         
-        if (VectorPoints != null && VectorPoints.Count > 0)
+        if (VectorPoints != null && VectorPoints.Count >= 2)
         {
             List<Vector2> points = new();
             foreach(Transform thing in VectorPoints)
             {
                 points.Add(thing.position);
             }
-            Collider.SetPoints(points);
+            
+            float lengthFromStart = 0f;
+            for (int i = 0; i < points.Count - 1; i++)
+            {
+                var startDiff = points[i + 1] - points[i];
+
+                lengthFromStart += startDiff.magnitude;
+                if (lengthFromStart < TIP_MARGIN && i < points.Count - 1)
+                {
+                    points.RemoveAt(i); 
+                }
+                else if (lengthFromStart < TIP_MARGIN && i >= points.Count - 1)
+                {
+                    points = null;
+                    break;
+                }
+                else if (i > 0 && lengthFromStart >= 1)
+                {
+                    lengthFromStart -= startDiff.magnitude;
+                    var lengthfromI = TIP_MARGIN - lengthFromStart;
+
+                    var nsPoint = Vector2.Lerp(points[i], points[i+1], Mathf.Clamp01(lengthfromI / startDiff.magnitude)); 
+                    points[i] = nsPoint;
+                    break;
+                }
+                else
+                {
+                    var nsPoint = Vector2.Lerp(points[i], points[i+1], Mathf.Clamp01(TIP_MARGIN / startDiff.magnitude));
+                    points[i] = nsPoint;
+                    break;                    
+                }
+
+            }
+            
+            if (points != null && points.Count > 1)
+            {
+                lengthFromStart = 0f;
+                for (int i = points.Count - 1; i > 1; i--)
+                {
+                    var endDiff = points[i - 1] - points[i];
+                
+                    lengthFromStart += Mathf.Abs(endDiff.magnitude);
+                    if (lengthFromStart < TIP_MARGIN && i < 1)
+                    {
+                        points.RemoveAt(i);
+                    }
+                    else if (lengthFromStart < TIP_MARGIN && i <= 1)
+                    {
+                        points = null;
+                        break;
+                    }
+                    else if (i < points.Count - 1 && lengthFromStart >= 1)
+                    {
+                        lengthFromStart -= Mathf.Abs(lengthFromStart);
+                        var lengthFromI = TIP_MARGIN - lengthFromStart;
+
+                        var nsPoint = Vector2.Lerp(points[i], points[i - 1], Mathf.Clamp01(-lengthFromI / endDiff.magnitude));
+                        points[i] = nsPoint;
+                        break;
+                    }
+                    else
+                    {
+                        var nsPoint = Vector2.Lerp(points[i], points[i - 1], Mathf.Clamp01(-TIP_MARGIN / endDiff.magnitude));
+                        points[i] = nsPoint;
+                        break;
+                    }
+                }
+            }
+
+            if (points != null && points.Count > 1)
+                Collider.SetPoints(points);
+            else
+            {
+                Collider.enabled = false;
+            }
         }
     }
 private void SortPoints(List<Transform> list,TrackDirection direction)
@@ -279,7 +361,7 @@ private void OnDrawGizmos()
     {
         if (VectorPoints != null)
         {
-            Gizmos.color = Color.white;
+            Gizmos.color = UnityEngine.Color.white;
 
             for (int i = 0; i < VectorPoints.Count - 1; i++)
             {
@@ -295,7 +377,7 @@ private void OnDrawGizmos()
 
         if (PathPoints != null)
         {
-            Gizmos.color = Color.purple;
+            Gizmos.color = UnityEngine.Color.purple;
 
             foreach (Transform point in PathPoints)
             {
@@ -311,7 +393,7 @@ private void OnDrawGizmos()
 
         if (StartNode != null)
         {
-            Gizmos.color = Color.orange;
+            Gizmos.color = UnityEngine.Color.orange;
 
             Gizmos.DrawSphere(
                 StartNode.NodePosition,
@@ -321,7 +403,7 @@ private void OnDrawGizmos()
 
         if (EndNode != null)
         {
-            Gizmos.color = Color.red;
+            Gizmos.color = UnityEngine.Color.red;
 
             Gizmos.DrawSphere(
                 EndNode.NodePosition,
