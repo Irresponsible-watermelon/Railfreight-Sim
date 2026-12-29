@@ -99,9 +99,9 @@ private void Start()
     {
         Debug.Log($"Section: {this.name}, Start Node: {StartNode.name}, End Node: {EndNode.name}, Path points: {PathPoints.Count}, Vector points: {VectorPoints.Count}");
     }
-    catch (NullReferenceException)
+    catch (NullReferenceException ex)
         {
-            
+            Debug.Log(ex);
         }
 
 }
@@ -129,89 +129,101 @@ public virtual void SetPoints()
         if(EndNode != null)
             VectorPoints.Add(EndNode.transform);
         
-        if (VectorPoints != null && VectorPoints.Count >= 2)
+        if (Collider == null)
         {
-            List<Vector2> points = new();
-            foreach(Transform thing in VectorPoints)
-            {
-                points.Add(thing.position);
-            }
-            
-            float lengthFromStart = 0f;
-            for (int i = 0; i < points.Count - 1; i++)
-            {
-                var startDiff = points[i + 1] - points[i];
+            Debug.LogError("Track has no EdgeCollider2D assigned.", this);
+            return;
+        }
 
-                lengthFromStart += startDiff.magnitude;
-                if (lengthFromStart < TIP_MARGIN && i < points.Count - 1)
-                {
-                    points.RemoveAt(i); 
-                }
-                else if (lengthFromStart < TIP_MARGIN && i >= points.Count - 1)
-                {
-                    points = null;
-                    break;
-                }
-                else if (i > 0 && lengthFromStart >= 1)
-                {
-                    lengthFromStart -= startDiff.magnitude;
-                    var lengthfromI = TIP_MARGIN - lengthFromStart;
+        if (VectorPoints == null || VectorPoints.Count < 2)
+        {
+            Collider.enabled = false;
+            return;
+        }
 
-                    var nsPoint = Vector2.Lerp(points[i], points[i+1], Mathf.Clamp01(lengthfromI / startDiff.magnitude)); 
-                    points[i] = nsPoint;
-                    break;
+        List<Vector2> points = new();
+        foreach (Transform thing in VectorPoints)
+        {
+            points.Add(thing.position);
+        }
+
+        float totalLength = 0f;
+        for (int i = 0; i < points.Count - 1; i++)
+            totalLength += Vector2.Distance(points[i], points[i + 1]);
+
+        if (totalLength <= 2f * TIP_MARGIN)
+        {
+            Collider.enabled = false;
+            return;
+        }
+
+        float distanceFromStart = 0f;
+        for (int i = 0; i < points.Count - 1; i++)
+        {
+            float segmentLength = Vector2.Distance(points[i], points[i + 1]);
+            if (segmentLength <= Mathf.Epsilon)
+                continue;
+
+            float nextDistance = distanceFromStart + segmentLength;
+            if (nextDistance >= TIP_MARGIN)
+            {
+                float t = (TIP_MARGIN - distanceFromStart) / segmentLength;
+
+                if (t >= 1f)
+                {
+                    points.RemoveRange(0, i + 1);
                 }
                 else
                 {
-                    var nsPoint = Vector2.Lerp(points[i], points[i+1], Mathf.Clamp01(TIP_MARGIN / startDiff.magnitude));
-                    points[i] = nsPoint;
-                    break;                    
+                    points[i] = Vector2.Lerp(points[i], points[i + 1], t);
+                    if (i > 0)
+                        points.RemoveRange(0, i);
                 }
 
-            }
-            
-            if (points != null && points.Count > 1)
-            {
-                lengthFromStart = 0f;
-                for (int i = points.Count - 1; i > 1; i--)
-                {
-                    var endDiff = points[i - 1] - points[i];
-                
-                    lengthFromStart += Mathf.Abs(endDiff.magnitude);
-                    if (lengthFromStart < TIP_MARGIN && i < 1)
-                    {
-                        points.RemoveAt(i);
-                    }
-                    else if (lengthFromStart < TIP_MARGIN && i <= 1)
-                    {
-                        points = null;
-                        break;
-                    }
-                    else if (i < points.Count - 1 && lengthFromStart >= 1)
-                    {
-                        lengthFromStart -= Mathf.Abs(lengthFromStart);
-                        var lengthFromI = TIP_MARGIN - lengthFromStart;
-
-                        var nsPoint = Vector2.Lerp(points[i], points[i - 1], Mathf.Clamp01(-lengthFromI / endDiff.magnitude));
-                        points[i] = nsPoint;
-                        break;
-                    }
-                    else
-                    {
-                        var nsPoint = Vector2.Lerp(points[i], points[i - 1], Mathf.Clamp01(-TIP_MARGIN / endDiff.magnitude));
-                        points[i] = nsPoint;
-                        break;
-                    }
-                }
+                break;
             }
 
-            if (points != null && points.Count > 1)
-                Collider.SetPoints(points);
-            else
-            {
-                Collider.enabled = false;
-            }
+            distanceFromStart = nextDistance;
         }
+
+        float distanceFromEnd = 0f;
+        for (int i = points.Count - 1; i > 0; i--)
+        {
+            float segmentLength = Vector2.Distance(points[i], points[i - 1]);
+            if (segmentLength <= Mathf.Epsilon)
+                continue;
+
+            float nextDistance = distanceFromEnd + segmentLength;
+            if (nextDistance >= TIP_MARGIN)
+            {
+                float t = (TIP_MARGIN - distanceFromEnd) / segmentLength;
+
+                if (t >= 1f)
+                {
+                    points.RemoveRange(i, points.Count - i);
+                }
+                else
+                {
+                    points[i] = Vector2.Lerp(points[i], points[i - 1], t);
+                    int firstPointAfterTrim = i + 1;
+                    if (firstPointAfterTrim < points.Count)
+                        points.RemoveRange(firstPointAfterTrim, points.Count - firstPointAfterTrim);
+                }
+
+                break;
+            }
+
+            distanceFromEnd = nextDistance;
+        }
+
+        if (!Collider.SetPoints(points))
+        {
+            Collider.enabled = false;
+            Debug.LogError("Failed to set track collider points.", this);
+            return;
+        }
+
+        Collider.enabled = true;
     }
 private void SortPoints(List<Transform> list,TrackDirection direction)
     {
