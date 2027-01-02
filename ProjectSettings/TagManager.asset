@@ -35,7 +35,7 @@ TagManager:
   - 
   - 
   - 
-  - 
+  - ScreenUI
   - 
   m_SortingLayers:
   - name: Default
@@ -46,6 +46,9 @@ TagManager:
     locked: 0
   - name: Train
     uniqueID: 972446471
+    locked: 0
+  - name: UI
+    uniqueID: 4047729201
     locked: 0
   m_RenderingLayers:
   - Default
